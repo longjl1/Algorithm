@@ -5,6 +5,6 @@ This notebook is based on CompSci 160: Algorithms at Tufts University. It serves
 
 ## Chapter1 Sorting Algorithm
 [Note](https://github.com/longjl1/Algorithm/blob/main/Insertion%20%26%20Merge.md)\
-[Map]()
+[Big-O, Insetion](https://github.com/longjl1/Algorithm/blob/main/Chapter1/Chapter%201.pdf)
 ## Reference
 Cormen, Thomas H., et al. Introduction to Algorithms, Fourth Edition. United Kingdom, MIT Press, 2022.
