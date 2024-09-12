@@ -101,14 +101,26 @@ print (mergeSort(arr2))
 
 
 ## Note：
-假设我们有两个已排序的数组：\
-a = [1, 3, 5] \
-b = [2, 4]\
-我们想用 merge2 函数将它们合并成一个新数组 c。c 的大小为 len(a) + len(b)，即 5。\
-假如我们只用: if i < len(a) and a[i] <= b[j]: \
-In step 5（错误出现）when i&j = 2:\
-i = 2, j = 2（此时 j 超出了 b 的长度）\
-比较：a[2] = 5 与 b[2]（此时 b 数组已经没有元素了，b[2] 访问将导致 "index out of range" 错误）
+### Example of Merging Two Sorted Arrays
+
+Assume we have two sorted arrays:
+- `a = [1, 3, 5]`
+- `b = [2, 4]`
+
+We want to merge them into a new array `c` using the `merge2` function. The size of `c` will be `len(a) + len(b)`, which is 5.
+
+#### Incorrect Condition:
+
+If we use the condition:
+```python
+if i < len(a) and a[i] <= b[j]:
+```
+
+Issue Demonstration:
+In step 5 (error occurs) when i = 2 and j = 2:
+
+- `i = 2, j = 2 (at this point, j has gone beyond the length of b)`
+- `Comparison: a[2] = 5 vs b[2] (at this point, the array b has no more elements, so accessing b[2] will lead to an "index out of range" error)`
 
 
 
