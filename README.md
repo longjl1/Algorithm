@@ -1,6 +1,10 @@
 # { Algorithm Studios }
 
+English · [简体中文](README.zh-CN.md)
+
 A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms experiments use interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The home page also links to K-Means, XOR and a reinforcement learning experiment.
+
+[![Algorithm Studios homepage with animated icons for General Algorithm, Machine Learning, Deep Learning and Reinforcement Learning](docs/images/homepage.png)](https://algorithm-mauve.vercel.app/?lang=en)
 
 ## Run locally
 
@@ -26,7 +30,7 @@ The bilingual experiments in `curriculum/*.lab` each contain a section identifie
 
 ## Publish the website
 
-After `npm run build`, deploy the contents of `.next/standalone/` as the Node service and start it with `node server.js`. The build includes the browser assets in that directory. The repository’s `archive/` contains historical study materials and stays in the private repository. Point any static asset hosting at the built assets only.
+After `npm run build`, deploy the contents of `.next/standalone/` as the Node service and start it with `node server.js`. The build includes the browser assets in that directory. Historical study materials are available in the repository’s `archive/` directory. Point any static asset hosting at the built assets only.
 
 ## Further reading
 
