@@ -107,8 +107,10 @@
   height: 44px;
 }
 [data-theme="dark"] .appearance-control {
-  --muted-foreground: #bdbdbd;
-  --liquid-edge: #999;
+  --primary: #fff;
+  --primary-foreground: #000;
+  --muted-foreground: #fff;
+  --liquid-edge: #fff;
   --ring: #fff;
 }
 .appearance-control .appearance-toggle:focus-visible {
