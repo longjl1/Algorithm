@@ -1,5 +1,6 @@
 "use client";
 
+import LiquidIndicator from "./LiquidIndicator";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -122,6 +123,7 @@ export default function AppearanceRail({ english }: { english: boolean }) {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
+      <LiquidIndicator />
       <button
         className="appearance-toggle"
         type="button"
