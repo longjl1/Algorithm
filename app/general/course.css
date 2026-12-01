@@ -253,21 +253,6 @@
   min-height: 215px;
   padding: 18px 4px;
 }
-.net-figure {
-  width: min(420px, 100%);
-  height: auto;
-}
-.net-figure text {
-  font:
-    11px ui-monospace,
-    monospace;
-  fill: #504353;
-}
-.net-figure .node-name {
-  text-anchor: middle;
-  fill: white;
-  font-weight: bold;
-}
 .beads,
 .array-figure > div,
 .dp-figure > div {
@@ -573,4 +558,90 @@
 .reader-main .result + .result {
   margin-top: 5px;
 }
-.listing .operation-line{background:#eee4ef}
+.listing .operation-line {
+  background: #eee4ef;
+}
+.graph-stage {
+  margin: 8px auto 12px;
+  width: min(100%, 470px);
+  text-align: center;
+}
+.graph-stage svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.graph-stage svg text {
+  font:
+    11px ui-monospace,
+    monospace;
+  text-anchor: middle;
+}
+.graph-stage svg .edge-weight,
+.graph-stage svg .node-detail {
+  fill: #443a48;
+  paint-order: stroke;
+  stroke: #fdfcfb;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.graph-stage svg .vertex-name {
+  font-weight: 600;
+}
+.graph-stage figcaption {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #695d6c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .graph-stage [data-edge],
+  .graph-stage ellipse {
+    transition:
+      stroke 0.22s,
+      fill 0.22s,
+      stroke-width 0.22s;
+  }
+}
+.time-bound {
+  margin: 24px 0 12px;
+}
+.time-bound h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.time-bound strong {
+  font:
+    500 clamp(18px, 2.4vw, 24px)/1.4 ui-monospace,
+    monospace;
+  color: #66366e;
+  overflow-wrap: anywhere;
+}
+.time-bound p {
+  margin: 6px 0;
+}
+.time-bound small {
+  display: block;
+}
+.graph-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 14px;
+}
+.graph-pair figure {
+  margin-bottom: 8px;
+}
+.graph-single {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .graph-pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .graph-pair .graph-stage {
+    max-width: 325px;
+  }
+}

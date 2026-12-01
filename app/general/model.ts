@@ -2,12 +2,33 @@ import catalogue from "./generated/catalogue.json";
 
 export const lessons = catalogue;
 export type Entry = (typeof catalogue)[number];
+export type GraphScene = {
+  nodes: {
+    id: string;
+    label: string;
+    x: number;
+    y: number;
+    detail: string;
+    color: string;
+    state: string;
+  }[];
+  edges: { u: string; v: string; label: string; state: string }[];
+  companion?: GraphScene;
+  directed: boolean;
+  caption: string[];
+};
 export type Course = Entry & {
   explanation: string[];
   formula: string;
+  complexity: { bound: string; note: string[] };
   symbols: string[];
   source: string;
-  frames: { line: number; highlight: number[]; values: string[] }[];
+  frames: {
+    line: number;
+    highlight: number[];
+    values: string[];
+    graph?: GraphScene;
+  }[];
 };
 export const chapters = [
   "算法的作用|The role of algorithms",

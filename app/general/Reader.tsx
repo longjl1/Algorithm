@@ -180,6 +180,22 @@ export default function Reader({
             {course.formula}
           </div>
           <p>{course.symbols[i]}</p>
+          <aside className="time-bound">
+            <h3>{en ? "Time complexity" : "时间复杂度"}</h3>
+            <strong>
+              {course.complexity.bound
+                .replace("期望 / expected ", en ? "Expected " : "期望 ")
+                .replace("摊还 / amortized ", en ? "Amortized " : "摊还 ")
+                .replace(" upper bound", en ? " upper bound" : " 上界")
+                .replace(" / butterfly", en ? " per butterfly" : " / 蝶形单元")}
+            </strong>
+            <p>{course.complexity.note[i]}</p>
+            {chapter >= 20 && chapter <= 25 && (
+              <small>
+                {en ? "V = vertices · E = edges" : "V 为顶点数，E 为边数"}
+              </small>
+            )}
+          </aside>
           <MathNotes i={i} />
         </section>
         <section id="code">

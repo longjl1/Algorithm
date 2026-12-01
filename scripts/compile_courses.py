@@ -1,4 +1,5 @@
 """Build the bilingual catalogue and capture each example's real Python output."""
+from course_graphs import graph_frame, tree_frame
 import ast
 import io
 import json
@@ -34,7 +35,13 @@ def compile_example(record):
         line = sys._getframe(1).f_lineno
         # A short trail connects the output to the branch and writes that produced it.
         highlight = list(dict.fromkeys(recent[-3:] + [line]))
-        frames.append({"line": line, "highlight": highlight, "values": list(map(str, values))})
+        caller = sys._getframe(1)
+        scope = {**caller.f_globals, **caller.f_locals}
+        frame = {"line": line, "highlight": highlight, "values": list(map(str, values))}
+        scene = graph_frame(slug, scope, values, frames) or tree_frame(slug, scope, values, frames)
+        if scene is not None:
+            frame["graph"] = scene
+        frames.append(frame)
         recent.clear()
 
     program = compile(source, slug, "exec")
@@ -56,16 +63,28 @@ def compile_example(record):
 
 
 def main():
+    complexity = {}
+    for row in (ROOT / "curriculum/complexity.tsv").read_text().splitlines():
+        slug, bound, zh, en = row.split("\t")
+        assert slug not in complexity and all((bound, zh, en)), slug
+        complexity[slug] = {"bound": bound, "note": [zh, en]}
     courses = {}
     for path in sorted((ROOT / "curriculum").glob("*.lab")):
         for record in re.split(r"^@(?=\d)", path.read_text(), flags=re.M)[1:]:
             meta, course = compile_example(record)
             slug = meta["slug"]
             assert slug not in courses, slug
+            course["complexity"] = complexity[slug]
             courses[slug] = (meta, course)
     expected = {f"{chapter}.{section}" for chapter, count in enumerate(COUNTS, 1)
                 for section in range(1, count + 1)}
     assert {k.split("-")[0] for k in courses} == expected
+    for slug, (_, course) in courses.items():
+        if 20 <= int(slug.split(".")[0]) <= 25:
+            graphs = [frame["graph"] for frame in course["frames"]]
+            original = {(e["u"], e["v"]) for e in graphs[0]["edges"]}
+            assert original and all({(e["u"], e["v"]) for e in g["edges"]} == original for g in graphs), slug
+    assert courses.keys() == complexity.keys()
     TARGET.mkdir(parents=True, exist_ok=True)
     def write(name, data):
         (TARGET / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))

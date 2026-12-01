@@ -261,7 +261,8 @@ wᵢ ← wᵢ(1−η)ˡⁱ|损失 l 为 0 或 1，η=0.5。|Loss l is zero or on
 w=[1.,1.,1.]
 for losses in [(0,1,0),(1,1,0),(0,0,1)]:
     w=[v*.5**loss for v,loss in zip(w,losses)]
-    print(*(round(v/sum(w),3) for v in w))
+    total=sum(w)
+    print(*(round(v/total,3) for v in w))
 
 @33.3|梯度下降|Gradient descent
 从右侧出发，按斜率的反方向向抛物线最低点移动。|Start on the right and move against the slope toward the bottom of a parabola.
@@ -281,7 +282,8 @@ for n in (2,4,8,16):
 给出一组候选顶点，逐条核对每条边是否有端点被选中。|Given a candidate vertex cover, check each edge for a selected endpoint.
 ∀(u,v)∈E : u∈C or v∈C|找到候选与核对候选是两个不同的工作量问题。|Finding a certificate and checking it have distinct costs.
 cover={'B','C'}
-for u,v in [('A','B'),('B','D'),('C','D')]:
+edges=[('A','B'),('B','D'),('C','D')]
+for u,v in edges:
     print(u,v,u in cover or v in cover)
 
 @34.3|多项式归约|Polynomial reductions
@@ -314,7 +316,8 @@ for k in range(len(a)+1):
 @35.1|近似顶点覆盖|Approximate vertex cover
 选一条尚未覆盖的边，把两端都收入解，再去掉所有已覆盖边。|Choose an uncovered edge, include both endpoints and discard the edges now covered.
 size(C) ≤ 2·OPT|选中的边互不共享端点，最优解至少要为每条边付一个点。|Chosen edges are disjoint, so each costs the optimum at least one vertex.
-edges=[(1,2),(2,3),(3,4),(4,5)]
+graph=[(1,2),(2,3),(3,4),(4,5)]
+edges=graph.copy()
 cover=[]
 while edges:
     u,v=edges[0]
@@ -348,7 +351,9 @@ while left:
 @35.4|随机化与线性规划取整|Randomization and LP rounding
 把顶点覆盖的分数解按一半阈值取整；每条边至少一端达到阈值。|Round a fractional vertex cover at one half. Every edge has at least one endpoint reaching the threshold.
 xᵤ+xᵥ≥1 ⇒ max(xᵤ,xᵥ)≥½|这个例子展示本节的线性规划取整方法。|This example illustrates the LP rounding approach in this section.
+edges=[('A','B'),('B','C'),('A','C')]
 fraction={'A':.5,'B':.5,'C':.5}
+assert all(fraction[u]+fraction[v]>=1 for u,v in edges)
 cover=set()
 for u,x in fraction.items():
     if x>=.5: cover.add(u)

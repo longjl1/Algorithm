@@ -45,10 +45,13 @@ for i,x in enumerate(a,1):
 E(i,j)=Σw+minᵣ(E(i,r−1)+E(r+1,j))|本例只计成功查找。|This example counts successful searches only.
 from functools import lru_cache
 w = [2,7,3]
+roots = {}
 @lru_cache(None)
 def cost(i,j):
     if i>j: return 0
-    v = sum(w[i:j+1])+min(cost(i,r-1)+cost(r+1,j) for r in range(i,j+1))
+    subcost,root = min((cost(i,r-1)+cost(r+1,j),r) for r in range(i,j+1))
+    roots[i,j] = root
+    v = sum(w[i:j+1])+subcost
     print(i,j,v)
     return v
 cost(0,2)

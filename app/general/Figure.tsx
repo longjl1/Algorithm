@@ -2,75 +2,7 @@
 import { motion, MotionConfig } from "motion/react";
 import { heat, heatInk } from "../heat";
 import type { Course } from "./model";
-const bfsPoints: Record<string, number[]> = {
-  A: [42, 76],
-  B: [120, 39],
-  C: [120, 116],
-  D: [204, 36],
-  E: [204, 110],
-  F: [280, 76],
-};
-const mstPoints: Record<string, number[]> = {
-  A: [52, 75],
-  B: [150, 27],
-  C: [150, 122],
-  D: [250, 75],
-};
-function Network({ course, step }: { course: Course; step: number }) {
-  const bfs = course.slug === "20.2",
-    coords = bfs ? bfsPoints : mstPoints;
-  const edges = bfs
-    ? ["AB", "AC", "BD", "BE", "CE", "DF", "EF"]
-    : ["AB4", "AC3", "BC2", "BD1", "CD5"];
-  const visited = course.frames.slice(0, step + 1).flatMap((f) => f.values);
-  const selected = course.frames
-    .slice(0, step + 1)
-    .map((f) => f.values.slice(0, 2).join(""));
-  const current = course.frames[step].values;
-  return (
-    <svg viewBox="0 0 326 154" className="net-figure" aria-hidden="true">
-      {edges.map((e) => {
-        const [[x, y], [X, Y]] = [coords[e[0]], coords[e[1]]];
-        const on = bfs
-          ? visited.includes(e[1]) && visited.includes(e[0])
-          : selected.includes(e.slice(0, 2));
-        return (
-          <g key={e}>
-            <line
-              x1={x}
-              y1={y}
-              x2={X}
-              y2={Y}
-              stroke={on ? heat[3] : "#dcd7df"}
-              strokeWidth={on ? 2 : 1}
-            />
-            {!bfs && (
-              <text x={(x + X) / 2 + 6} y={(y + Y) / 2 - 5}>
-                {e[2]}
-              </text>
-            )}
-          </g>
-        );
-      })}
-      {Object.entries(coords).map(([id, [x, y]]) => (
-        <g key={id}>
-          {current.includes(id) && (
-            <circle cx={x} cy={y} r="18" fill="#efdfec" />
-          )}
-          <circle
-            cx={x}
-            cy={y}
-            r="10"
-            fill={visited.includes(id) ? heat[1] : "#d7d1da"}
-          />
-          <text className="node-name" x={x} y={y + 3}>
-            {id}
-          </text>
-        </g>
-      ))}
-    </svg>
-  );
-}
+import Network from "./Network";
 function Beads({ values, slug }: { values: string[]; slug: string }) {
   const occurrences = new Map<string, number>();
   return (
@@ -144,13 +76,12 @@ export default function Figure({
   const values = course.frames[step].values;
   const table = course.slug === "16.4";
   const dp = ["14.1", "14.4"].includes(course.slug);
-  const graph = course.slug === "20.2" || course.slug.startsWith("21.2");
+  const graph = course.frames[step].graph;
+  if (graph) return <Network scene={graph} i={i} title={course.title[i]} />;
   return (
     <MotionConfig reducedMotion="user">
       <div className="figure" role="img" aria-label={values.join(" · ")}>
-        {graph ? (
-          <Network course={course} step={step} />
-        ) : table ? (
+        {table ? (
           <div className="array-figure">
             <div>
               {Array.from({ length: Number(values[1]) }, (_, n) => (
