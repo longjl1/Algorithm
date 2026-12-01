@@ -124,7 +124,7 @@
   flex-shrink: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .index-mark circle {
+  .index-mark .wave-sample {
     animation: index-wave var(--wave-period) ease-in-out infinite;
   }
   @keyframes index-wave {
