@@ -1,0 +1,62 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { appendix } from "./model";
+export function useLanguage(initial: boolean) {
+  const [en, setEn] = useState(initial);
+  useEffect(() => {
+    document.documentElement.lang = en ? "en" : "zh-CN";
+  }, [en]);
+  function toggle() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", en ? "zh" : "en");
+    window.history.replaceState(window.history.state, "", url);
+    setEn(!en);
+  }
+  return { en, i: Number(en), toggle };
+}
+export function Header({
+  en,
+  toggle,
+  detail = false,
+}: {
+  en: boolean;
+  toggle: () => void;
+  detail?: boolean;
+}) {
+  const q = "?lang=" + (en ? "en" : "zh");
+  return (
+    <header className="course-header">
+      <Link href={"/" + q} className="studio-word">
+        <b>{"{ • }"}</b> Algorithm Studios
+      </Link>
+      <div>
+        {detail && (
+          <Link href={"/general" + q}>{en ? "Index" : "课程目录"}</Link>
+        )}
+        <button
+          onClick={toggle}
+          aria-label={en ? "切换至中文" : "Switch to English"}
+        >
+          {en ? "中文" : "EN"}
+        </button>
+      </div>
+    </header>
+  );
+}
+export function MathNotes({ i }: { i: number }) {
+  return (
+    <details className="math-notes">
+      <summary>{i ? "Mathematical reference A–D" : "数学速查 A–D"}</summary>
+      {appendix.map((a, n) => (
+        <details key={a[0]}>
+          <summary>
+            {String.fromCharCode(65 + n)}　{a[i]}
+          </summary>
+          <p>{a[2]}</p>
+          <p>{a[3 + i]}</p>
+        </details>
+      ))}
+    </details>
+  );
+}
