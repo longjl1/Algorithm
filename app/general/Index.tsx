@@ -1,0 +1,126 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { lessons, chapters, parts, book } from "./model";
+import { Header, MathNotes, useLanguage } from "./Chrome";
+import { heat } from "../heat";
+
+export default function Index({ english }: { english: boolean }) {
+  const { en, i, toggle } = useLanguage(english);
+  const [query, setQuery] = useState("");
+  const term = query.trim().toLowerCase().replace(/^§\s*/, "");
+  const href = (slug: string) =>
+    "/general/" + slug + "?lang=" + (en ? "en" : "zh") + "#demo";
+  const matches = lessons.filter((l) =>
+    [l.slug, ...l.title, chapters[Number(l.slug.split(".")[0]) - 1]]
+      .join(" ")
+      .toLowerCase()
+      .includes(term),
+  );
+  return (
+    <div className="academy">
+      <Header en={en} toggle={toggle} />
+      <main className="index-main">
+        <div className="index-title">
+          <div>
+            <small>{en ? "COURSE INDEX" : "课程目录"}　 /　 CLRS 4e</small>
+            <h1>{en ? "General Algorithms" : "通用算法"}</h1>
+            <p>{en ? "35 chapters · 135 sections" : "35 章 · 135 节"}</p>
+          </div>
+          <IndexMark />
+        </div>
+        <div className="index-actions">
+          <Link className="start-link" href={href("2.1")}>
+            {en ? "Try insertion sort" : "从插入排序开始"}　↗
+          </Link>
+          <label className="course-search">
+            <Search size={16} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label={en ? "Search courses" : "搜索课程"}
+              placeholder={en ? "Name or section number" : "算法名或节号"}
+            />
+          </label>
+        </div>
+        {parts.map(([first, last, zh, eng], p) => {
+          const partMatches = matches.filter(
+            (l) =>
+              Number(l.slug.split(".")[0]) >= first &&
+              Number(l.slug.split(".")[0]) <= last,
+          );
+          if (!partMatches.length) return null;
+          return (
+            <section className="part" key={first}>
+              <h2>
+                <span style={{ color: heat[p] }}>●</span>
+                {en ? eng : zh}
+              </h2>
+              <div>
+                {chapters.slice(first - 1, last).map((ch, j) => {
+                  const n = first + j,
+                    group = partMatches.filter((l) =>
+                      l.slug.startsWith(n + "."),
+                    );
+                  if (!group.length) return null;
+                  return (
+                    <details
+                      className="chapter"
+                      key={n + (term ? "filtered" : "full")}
+                      open={term ? true : undefined}
+                    >
+                      <summary>
+                        <small>{String(n).padStart(2, "0")}</small>
+                        {ch.split("|")[i]}
+                        <span>＋</span>
+                      </summary>
+                      <div>
+                        {group.map((l) => (
+                          <Link key={l.slug} href={href(l.slug)}>
+                            <small>
+                              §{l.slug.split("-")[0]}
+                              {l.advanced ? " ★" : ""}
+                            </small>
+                            {l.title[i]} <span>↗</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </details>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        {!matches.length && (
+          <p role="status">
+            {en ? "No matching sections." : "没有匹配的小节。"}
+          </p>
+        )}
+        <MathNotes i={i} />
+        <footer>
+          <a href={book}>Introduction to Algorithms · MIT Press ↗</a>
+        </footer>
+      </main>
+    </div>
+  );
+}
+function IndexMark() {
+  return (
+    <svg className="index-mark" viewBox="0 0 180 100" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, j) =>
+        Array.from({ length: 7 }, (_, k) => (
+          <circle
+            key={j + "-" + k}
+            cx={18 + j * 23}
+            cy={50 + Math.sin(j * 0.69 + k * 0.42) * (k + 1) * 5}
+            r={2 + k * 0.3}
+            fill={heat[j]}
+          />
+        )),
+      )}
+    </svg>
+  );
+}

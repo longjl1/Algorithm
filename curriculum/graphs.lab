@@ -1,0 +1,243 @@
+@20.1|图的表示|Representing graphs
+把邻接表逐行转换为矩阵。位置为 1 表示存在出边。|Convert an adjacency list row by row into a matrix. One means an outgoing edge.
+Aᵢⱼ=[i→j]|n 个点使用 n×n 个矩阵位置。|A graph with n vertices uses n squared matrix entries.
+graph = [[1,2],[2],[]]
+for edges in graph:
+    print(*(int(j in edges) for j in range(len(graph))))
+
+@20.2|广度优先搜索 BFS|Breadth-first search BFS
+从 A 开始，把尚未访问的邻居一起加入下一圈。第一次到达一个点时，所走边数最少。|Start at A. Unseen neighbors form the next frontier. First arrival uses the fewest edges.
+d(v)=d(u)+1|u 是首次发现 v 的父节点，每条边计一步。|u first discovers v and every edge costs one step.
+graph = {'A':'BC','B':'DE','C':'E','D':'F','E':'F','F':''}
+front,seen = ['A'],{'A'}
+while front:
+    print(*front)
+    following = []
+    for u in front:
+        for v in graph[u]:
+            if v not in seen:
+                seen.add(v)
+                following.append(v)
+    front = following
+
+@20.3|深度优先搜索 DFS|Depth-first search DFS
+一直沿未访问的邻居深入，走到尽头后退回上一个分叉。|Follow unvisited neighbors as far as possible, then return to the last branch.
+time=Θ(V+E)|使用邻接表时每个点和每条边只检查常数次。|With adjacency lists each vertex and edge takes constant work.
+graph = {'A':'BC','B':'D','C':'D','D':''}
+seen = set()
+def visit(u,path):
+    seen.add(u)
+    print(*path,u)
+    for v in graph[u]:
+        if v not in seen: visit(v,path+[u])
+visit('A',[])
+
+@20.4|拓扑排序|Topological sorting
+每次安排一个没有剩余前置依赖的任务，并从图中去掉它的出边。|Schedule a task with no remaining dependencies and release its outgoing constraints.
+u→v ⇒ pos(u)<pos(v)|有向无环图中所有边都向顺序的后方。|In a DAG every edge goes forward in the ordering.
+deps = {'A':set(),'B':{'A'},'C':{'A'},'D':{'B','C'}}
+out = []
+while deps:
+    u = next(x for x in deps if not deps[x])
+    out.append(u)
+    del deps[u]
+    for d in deps.values(): d.discard(u)
+    print(*out)
+
+@20.5|强连通分量|Strongly connected components
+从一个点正向可达且也能返回它的点，恰好构成它的强连通分量。|Intersect forward and reverse reachability to isolate one strongly connected component.
+S(u)=Reach(u)∩Reachᵀ(u)|本例直接求交集以展示定义。|This small example computes the defining intersection directly.
+g = {'A':'B','B':'AC','C':'D','D':'C'}
+def reach(start,graph):
+    seen,todo = {start},[start]
+    while todo:
+        for y in graph[todo.pop()]:
+            if y not in seen: seen.add(y); todo.append(y)
+    return seen
+rev = {v:[u for u in g if v in g[u]] for v in g}
+for u in ('A','C'):
+    print(*sorted(reach(u,g)&reach(u,rev)))
+
+@21.1|生长一棵最小生成树|Growing a minimum spanning tree
+把已接入的点与其余点分开。跨过这道割的最轻边可以安全加入。|Separate joined vertices from the rest. A lightest crossing edge is safe to add.
+e=min-weight crossing edge|显示割两侧之间选中的两个端点和权重。|Read selected crossing endpoints and weight.
+edges = [(1,'A','B'),(4,'A','C'),(2,'B','C'),(3,'C','D')]
+inside = {'A'}
+while len(inside)<4:
+    w,u,v = min(e for e in edges if (e[1] in inside)!=(e[2] in inside))
+    inside.update((u,v))
+    print(u,v,w)
+
+@21.2|Kruskal 与 Prim|Kruskal and Prim
+Kruskal 按边权从小到大连接不同分量。比较 Prim 在同一张图上从 A 开始的选择。|Kruskal joins distinct components in increasing weight order. Compare Prim starting at A on this same graph.
+cost(T)=Σₑ∈T w(e)|四个点需要三条树边。|Four vertices need three tree edges.
+edges = [(4,'A','B'),(3,'A','C'),(2,'B','C'),(1,'B','D'),(5,'C','D')]
+rep = {x:x for x in 'ABCD'}
+for w,u,v in sorted(edges):
+    a,b = rep[u],rep[v]
+    if a!=b:
+        rep = {x:a if r==b else r for x,r in rep.items()}
+        print(u,v,w)
+
+@21.2-prim|Prim 最小生成树|Prim minimum spanning tree
+从 A 出发，每次选择一条离开当前树的最轻边。与 Kruskal 使用相同的边和权重。|Start at A and take a lightest outgoing edge each time. The graph and weights match the Kruskal example.
+cost(T)=Σₑ∈T w(e)|每个新顶点只通过一条边加入。|Each new vertex enters through one edge.
+edges = [(4,'A','B'),(3,'A','C'),(2,'B','C'),(1,'B','D'),(5,'C','D')]
+tree = {'A'}
+while len(tree)<4:
+    w,u,v = min(e for e in edges if (e[1] in tree)!=(e[2] in tree))
+    tree.update((u,v))
+    print(u,v,w)
+
+@22.1|Bellman–Ford 最短路径|Bellman–Ford shortest paths
+重复扫描所有边，允许负权。每轮都能传播至少一条更多边的最优路径。|Scan all edges repeatedly, including negative edges. Each pass extends the path-length guarantee.
+d[v] ← min(d[v], d[u]+w)|从源点到自身的初值为零。|Initialize the source distance to zero.
+d = [0,float('inf'),float('inf'),float('inf')]
+edges = [(2,3,2),(1,2,-1),(0,1,4),(0,2,6)]
+for _ in range(3):
+    for u,v,w in edges: d[v]=min(d[v],d[u]+w)
+    print(*d)
+
+@22.2|有向无环图最短路|DAG shortest paths
+按拓扑顺序处理点；轮到一个点时，其前驱都已完成松弛。|Relax in topological order. All predecessors have been processed on arrival at a vertex.
+d[v]=minᵤ(d[u]+wᵤᵥ)|负边也可存在，因为没有有向环。|Negative edges are allowed since directed cycles are absent.
+g = [[(1,3),(2,7)],[(2,-2),(3,5)],[(3,1)],[]]
+d = [0]+[float('inf')]*3
+for u,edges in enumerate(g):
+    for v,w in edges: d[v]=min(d[v],d[u]+w)
+    print(*d)
+
+@22.3|Dijkstra 最短路径|Dijkstra shortest paths
+从未确定的点中取距离最小者，尝试经它缩短邻居的距离。|Settle the nearest unsettled vertex and try improving its neighbors through it.
+d[v] ← min(d[v],d[u]+w)|非负边权保证被选顶点的距离已经最优。|Nonnegative edges make each settled distance final.
+g = [[(1,4),(2,1)],[(3,1)],[(1,2),(3,6)],[]]
+d,todo = [0]+[float('inf')]*3,set(range(4))
+while todo:
+    u = min(todo,key=d.__getitem__)
+    todo.remove(u)
+    for v,w in g[u]: d[v]=min(d[v],d[u]+w)
+    print(*d)
+
+@22.4|差分约束|Difference constraints
+把每个上界写成一条带权边，反复收紧变量直到所有不等式都满足。|Encode upper bounds as weighted edges and tighten values until constraints hold.
+xᵥ−xᵤ ≤ wᵤᵥ|每条边限制一个变量相对另一变量的上界。|Each edge bounds one variable relative to another.
+x = [0,0,0]
+constraints = [(1,2,-1),(0,1,-2)]
+for _ in range(2):
+    for u,v,w in constraints: x[v]=min(x[v],x[u]+w)
+    print(*x)
+
+@22.5|最短路径的性质|Shortest-path properties
+比较已知绕行路线与经过新中转点的路线。路径最短时，替换子路径无法再改善总长度。|Compare a detour to a route through an intermediate vertex. A shortest path has shortest subpaths.
+δ(s,v) ≤ δ(s,u)+w(u,v)|右边是任一经 u 到 v 的候选上界。|The right side bounds the optimum via u.
+direct = 9
+for prefix,last in ((6,4),(4,3),(2,3)):
+    direct = min(direct,prefix+last)
+    print(prefix,last,'→',direct)
+
+@23.1|最小加法矩阵乘法|Min-plus path products
+把允许的边数增加一条，将普通乘加换成加法与取最小值。|Extend paths by one edge using addition and minimum in place of multiplication and addition.
+Cᵢⱼ=minₖ(Aᵢₖ+Bₖⱼ)|对角线为零允许保留较短路径。|A zero diagonal preserves paths with fewer edges.
+inf = float('inf')
+w = [[0,2,8],[inf,0,3],[inf,inf,0]]
+for i in range(3):
+    print(*(min(w[i][k]+w[k][j] for k in range(3)) for j in range(3)))
+
+@23.2|Floyd–Warshall|Floyd–Warshall
+每轮允许一个新中转点，比较原路与经过它的路线。|Permit one new intermediate vertex and compare the old route with a route through it.
+Dᵢⱼ ← min(Dᵢⱼ,Dᵢₖ+Dₖⱼ)|每帧显示源点 0 到各点的当前距离。|Each frame shows current distances from vertex zero.
+d = [[0,2,9],[5,0,3],[1,7,0]]
+for k in range(3):
+    for i in range(3):
+        for j in range(3): d[i][j]=min(d[i][j],d[i][k]+d[k][j])
+    print(*d[0])
+
+@23.3|Johnson 重赋权|Johnson reweighting
+用顶点势能改写边权。路径内部的势能相消，因此同一对端点的路径排序保持不变。|Reweight edges with vertex potentials. Internal potentials cancel so route rankings for fixed endpoints are preserved.
+w′=w+h(u)−h(v)|本例给定可行势能，显示边及重赋权后的非负成本。|Given feasible potentials, inspect each new nonnegative edge cost.
+h = [0,-2,0]
+for u,v,w in [(0,1,-2),(1,2,3),(0,2,4)]:
+    print(u,v,w,'→',w+h[u]-h[v])
+
+@24.1|流网络|Flow networks
+把流沿两条源汇路径送出。每条路的瓶颈限制整条路能增加的流量。|Send flow along two disjoint source-to-sink paths. A path's bottleneck limits its throughput.
+0≤f(e)≤c(e)|中间节点流入等于流出。|Intermediate vertices conserve flow.
+total = 0
+for capacities in ([4,2],[3,5]):
+    sent = min(capacities)
+    total += sent
+    print(*capacities,'→',sent,total)
+
+@24.2|Ford–Fulkerson 增广|Ford–Fulkerson augmentation
+在剩余网络里找源汇路径，按瓶颈增加流，同时更新反向边。|Find a residual path, augment by its bottleneck and update reverse capacity.
+Δ=minₑ∈P residual(e)|直到没有剩余源汇路径。|Stop when the sink is unreachable.
+from collections import defaultdict
+r = defaultdict(int,{('S','A'):3,('S','B'):2,('A','T'):2,('B','T'):4,('A','B'):1})
+total = 0
+while True:
+    parent,q = {'S':None},['S']
+    for u in q:
+        for v in 'ABT':
+            if v not in parent and r[u,v]>0: parent[v]=u; q.append(v)
+    if 'T' not in parent: break
+    path,v = [],'T'
+    while parent[v] is not None:
+        path.append((parent[v],v))
+        v = parent[v]
+    delta = min(r[e] for e in path)
+    for u,v in path: r[u,v]-=delta; r[v,u]+=delta
+    total += delta
+    print(delta,total)
+
+@24.3|匹配与单位流|Matching as unit flow
+用单位容量限制每个端点只参与一对。每条可行的源汇流路径表示一组配对。|Unit capacities restrict each endpoint to one partner. Each flow path represents a pair.
+matching size = integral flow value|每行展示一条互不争用端点的单位流路径。|Each row adds a unit path with unused endpoints.
+edges = [('A',1),('A',2),('B',1)]
+from itertools import combinations
+best = max((c for n in range(3) for c in combinations(edges,n) if len({u for u,v in c})==len({v for u,v in c})==n),key=len)
+for u,v in best:
+    print('S',u,v,'T')
+
+@25.1|二分图增广匹配|Augmenting bipartite matches
+遇到已配对的右节点时尝试为其原搭档另找位置，从而腾出这个节点。|When a right vertex is occupied, reroute its partner to open an augmenting path.
+new size = old size + 1|每次成功增广多一对匹配。|Each successful augmentation adds one match.
+g,m = {'A':[1,2],'B':[1]},{}
+def add(u,seen):
+    for v in g[u]:
+        if v in seen: continue
+        seen.add(v)
+        if v not in m or add(m[v],seen):
+            m[v]=u
+            return True
+    return False
+for u in g:
+    add(u,set())
+    print(*(m[v]+str(v) for v in sorted(m)))
+
+@25.2|稳定匹配|Stable marriage
+被拒绝的提议者尝试下一选择；接收者始终保留自己更偏好的提议。|Rejected proposers try their next choice. Each recipient keeps the best offer seen.
+proposals ≤ n²|每一对至多提议一次。|Each possible pair is proposed at most once.
+prefs = {'A':list('XY'),'B':list('XY')}
+rank = {'X':'BA','Y':'AB'}
+free,held = list('AB'),{}
+while free:
+    u = free.pop(0)
+    v = prefs[u].pop(0)
+    old = held.get(v)
+    if old is None or rank[v].index(u)<rank[v].index(old):
+        held[v]=u
+        if old: free.append(old)
+    else: free.append(u)
+    print(u,v,'→',held[v])
+
+@25.3|匈牙利算法|Hungarian assignment
+从每行、每列减去各自最小值。此例约化后已有独立零，可读出最优分配。|Subtract row and column minima. This instance then has independent zeros giving an optimal assignment.
+c′ᵢⱼ=cᵢⱼ−uᵢ−vⱼ|每种完整分配都减去同一常数。|Every complete assignment loses the same total.
+from itertools import permutations
+a = [[3,1,5],[2,4,6],[7,3,1]]
+b = [[v-min(row) for v in row] for row in a]
+mins = list(map(min,zip(*b)))
+b = [[v-mins[j] for j,v in enumerate(row)] for row in b]
+for row in b: print(*row)
+p = next(p for p in permutations(range(3)) if all(b[i][j]==0 for i,j in enumerate(p)))
+print(*p,'→',sum(a[i][j] for i,j in enumerate(p)))

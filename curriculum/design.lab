@@ -1,0 +1,242 @@
+@14.1|切钢条|Rod cutting
+逐个求出短钢条的最高售价，再用已知结果选择较长钢条的第一刀。|Solve shorter rods first, then try each first cut of a longer rod.
+rₙ=maxᵢ(pᵢ+rₙ₋ᵢ)|p 为售价，r 为最优收入。|p gives prices and r gives best revenues.
+p,r = [0,1,5,8,9],[0]
+for n in range(1,len(p)):
+    r.append(max(p[i]+r[n-i] for i in range(1,n+1)))
+    print(*r)
+
+@14.2|矩阵链乘法|Matrix-chain multiplication
+先填短链的成本，延长区间时逐一尝试最后一次乘法的分割点。|Fill short intervals first and try every last split of a longer chain.
+mᵢⱼ=minₖ(mᵢₖ+mₖ₊₁ⱼ+pᵢpₖ₊₁pⱼ₊₁)|p 记录连续矩阵的维度。|p holds consecutive matrix dimensions.
+p = [2,5,3,4]
+m = {(i,i):0 for i in range(3)}
+for width in (2,3):
+    for i in range(4-width):
+        j = i+width-1
+        m[i,j] = min(m[i,k]+m[k+1,j]+p[i]*p[k+1]*p[j+1] for k in range(i,j))
+        print(i,j,m[i,j])
+
+@14.3|动态规划的要素|Overlapping subproblems
+记录每个首次求解的子问题。后续遇到相同参数，直接使用缓存。|Record the first evaluation of each subproblem. Repeated calls reuse its cached answer.
+Fₙ=Fₙ₋₁+Fₙ₋₂|两个分支共享较小的子问题。|Both branches share smaller subproblems.
+from functools import lru_cache
+@lru_cache(None)
+def f(n):
+    v = n if n<2 else f(n-1)+f(n-2)
+    print(n,v)
+    return v
+f(6)
+
+@14.4|最长公共子序列|Longest common subsequence
+末字符相同时延长对角线答案，否则继承上方或左方的较大值。|Matching letters extend the diagonal. Otherwise inherit the larger top or left value.
+Lᵢⱼ=Lᵢ₋₁ⱼ₋₁+1 (match)|每行记录新增一个字符后的最优长度。|Each row adds a character to the first prefix.
+a,b = 'CAB','ACB'
+prev = [0]*(len(b)+1)
+for x in a:
+    row = [0]
+    for j,y in enumerate(b,1):
+        row.append(prev[j-1]+1 if x==y else max(prev[j],row[-1]))
+    print(*row)
+    prev = row
+
+@14.5|最优二叉搜索树|Optimal binary search trees
+尝试每个键做根。其余键下移一层，增加的成本等于区间访问权重。|Try each root. Lowering the remaining keys adds the interval weight to subtree costs.
+E(i,j)=Σw+minᵣ(E(i,r−1)+E(r+1,j))|本例只计成功查找。|This example counts successful searches only.
+from functools import lru_cache
+w = [2,7,3]
+@lru_cache(None)
+def cost(i,j):
+    if i>j: return 0
+    v = sum(w[i:j+1])+min(cost(i,r-1)+cost(r+1,j) for r in range(i,j+1))
+    print(i,j,v)
+    return v
+cost(0,2)
+
+@15.1|活动选择|Activity selection
+按结束时间扫描，接受与已选活动相容的最早结束者。|Scan by finish time and accept the first compatible activity.
+start ≥ previous finish|每步显示一个入选区间。|Each frame shows an accepted interval.
+end = 0
+for s,f in sorted([(1,4),(2,3),(3,5),(4,7),(5,8)],key=lambda a:a[1]):
+    if s>=end:
+        end = f
+        print(s,f)
+
+@15.2|贪心选择何时失效|Testing a greedy strategy
+分别用最大硬币优先和动态规划找零。用一个反例检查局部最优选择。|Compare largest-coin-first against optimal change. One counterexample tests the greedy choice.
+D(n)=1+min D(n−c)|c 是可用面额，D(0)=0。|c is an eligible coin and D(0)=0.
+coins = [1,3,4]
+d = [0]
+for n in range(1,7):
+    d.append(1+min(d[n-c] for c in coins if c<=n))
+    rem,greedy = n,0
+    for c in reversed(coins):
+        greedy += rem//c
+        rem %= c
+    print(n,greedy,d[n])
+
+@15.3|Huffman 编码|Huffman coding
+把两个最轻节点合并，再放回优先队列，直到只剩根。|Merge the two lightest nodes and return their combined weight until only the root remains.
+cost=Σ fᵢdᵢ|每次合并的权重之和就是编码的带权路径长度。|The sum of merge weights equals weighted path length.
+import heapq
+q = [2,3,4,8]
+heapq.heapify(q)
+while len(q)>1:
+    a,b = heapq.heappop(q),heapq.heappop(q)
+    heapq.heappush(q,a+b)
+    print(a,b,'→',a+b)
+
+@15.4|离线缓存|Offline caching
+缓存满时，逐出下次访问最远的页面。这个决策需要知道未来请求。|On a full cache evict the page whose next use lies farthest ahead. Future requests are known.
+victim=argmax next_use|不会再次出现的页面距离为无穷。|A page never used again has infinite distance.
+stream = 'ABCABAC'
+cache = set()
+for i,x in enumerate(stream):
+    future = stream[i+1:]
+    if x not in cache and len(cache)==2:
+        cache.remove(max(sorted(cache),key=lambda y:future.find(y) if y in future else float('inf')))
+    cache.add(x)
+    print(x,'→',*sorted(cache))
+
+@16.1|聚合分析|Aggregate analysis
+二进制计数器加一时，数清翻转的位。一次翻多位的成本分摊到整串操作。|Count changed bits for successive increments and spread occasional expensive carries across all operations.
+Σ flips < 2n|从零开始的 n 次加一中，低位翻转最频繁。|Across n increments from zero the lowest bit flips most often.
+total = 0
+for n in range(1,9):
+    flips = bin(n^(n-1)).count('1')
+    total += flips
+    print(n,flips,total)
+
+@16.2|记账法|The accounting method
+入栈收两枚信用，一枚支付写入，另一枚留给将来的弹出。|Charge two credits per push. One pays for the write, the other for a future pop.
+balance=charges−actual cost ≥ 0|显示操作与余额。|Read the operation and remaining credit.
+balance = 0
+for op in ('push','push','pop','push','pop','pop'):
+    balance += 1 if op=='push' else -1
+    print(op,balance)
+
+@16.3|势能法|The potential method
+用栈大小作为势能。入栈积累势能，弹出释放势能以抵消当前成本。|Use stack size as potential. Pushes store potential and pops release it.
+ĉᵢ=cᵢ+Φᵢ−Φᵢ₋₁|显示真实成本、势能变化、摊还成本。|Read actual cost, potential change and amortized cost.
+size = 0
+for delta in (1,1,-1,1,-1):
+    size += delta
+    print(1,delta,1+delta)
+
+@16.4|动态数组扩容|Dynamic tables
+连续追加元素。容量用尽时复制所有旧球，容量翻倍，观察偶发峰值和累计成本。|Append repeatedly. When storage fills, copy existing items and double capacity. Watch the spike and cumulative work.
+total writes = n + Σ copied|三列依次为元素数、容量、本次写入次数。|Read item count, capacity and writes this append.
+capacity = 1
+for size in range(8):
+    copies = 0
+    if size==capacity:
+        copies = size
+        capacity *= 2
+    print(size+1,capacity,copies+1)
+
+@17.1|动态顺序统计|Dynamic order statistics
+根据左子树大小判断目标秩在左、在根或在右。进入右子树时扣除跳过的键。|Use left-subtree size to locate a rank. Subtract skipped keys when moving right.
+rank(root)=size(left)+1|每个节点带有子树大小。|Nodes store subtree size.
+tree = {4:(2,6,5),2:(1,3,3),1:(0,0,1),3:(0,0,1),6:(0,0,1),0:(0,0,0)}
+x,k = 4,3
+while x:
+    l,r,_ = tree[x]
+    rank = tree[l][2]+1
+    print(x,rank,k)
+    if k==rank: break
+    if k<rank: x=l
+    else: x,k=r,k-rank
+
+@17.2|扩张数据结构|Augmenting data structures
+一次叶子插入只改变从该叶到根的大小字段，可沿路径自底向上更新。|Inserting a leaf affects size only along its ancestor path. Recompute from the bottom up.
+size(x)=1+size(left)+size(right)|空子树大小为零。|Empty subtrees have size zero.
+children = {5:(2,8),2:(1,3)}
+size = {None:0,1:1,3:1,8:1}
+for x in (2,5):
+    l,r = children[x]
+    size[x] = 1+size[l]+size[r]
+    print(x,size[x])
+
+@17.3|区间树|Interval trees
+子树最大右端点小于查询左端点时，整棵子树都可以跳过。|Skip any subtree whose maximum endpoint falls before the query begins.
+overlap ⇔ l≤qᵣ and qₗ≤r|每步显示候选区间以及是否重叠。|Read the candidate endpoints and overlap test.
+tree = [(5,8,12,1,2),(1,3,3,None,None),(9,12,12,None,None)]
+x,lo,hi = 0,10,11
+while x is not None:
+    l,r,_,a,b = tree[x]
+    print(l,r,l<=hi and lo<=r)
+    if l<=hi and lo<=r: break
+    x = a if a is not None and tree[a][2]>=lo else b
+
+@18.1|B 树节点|B-tree nodes
+同一节点保存多个有序分隔键，键之间的空隙分别通向孩子。|Sorted separators in one node divide the search range among children.
+children=keys+1|内部节点的孩子数比键数多一。|An internal node has one more child than keys.
+from bisect import bisect_left
+keys = [4,8]
+for x in (1,6,9):
+    print(x,'→',bisect_left(keys,x))
+
+@18.2|B 树分裂与插入|B-tree splitting and insertion
+下降前拆分已满的根，将中位键上提，再向目标孩子插入。|Split a full root before descending, promote the median and insert into the chosen child.
+max keys=2t−1|最小度数 t=2，三个键就需要预先分裂。|With minimum degree two, a full node has three keys.
+from bisect import insort
+node = [2,4,6]
+print(*node)
+root,children = node[1],[[node[0]],[node[2]]]
+print(*children[0], '/',root,'/',*children[1])
+insort(children[int(5>root)],5)
+print(*children[0], '/',root,'/',*children[1])
+
+@18.3|B 树删除|B-tree deletion
+目标孩子只有最少键且兄弟也借不出时，先用父分隔键合并，再删除目标。|If both siblings have the minimum size, merge with their parent separator before deletion.
+(t−1)+1+(t−1)=2t−1|合并后节点恰好装满。|The merged node fits exactly.
+left,root,right = [2],4,[6]
+print(*left,'/',root,'/',*right)
+merged = left+[root]+right
+print(*merged)
+merged.remove(2)
+print(*merged)
+
+@19.1|不相交集合操作|Disjoint-set operations
+用代表元查询所属集合；合并时把一个集合中的成员归入另一个。|Query membership by representative. A union brings both sets under one representative.
+same(x,y) ⇔ find(x)=find(y)|每行给出各元素当前的代表。|Each row lists current representatives.
+rep = list(range(5))
+for x,y in [(0,1),(2,3),(1,3)]:
+    a,b = rep[x],rep[y]
+    rep = [a if r==b else r for r in rep]
+    print(*rep)
+
+@19.2|链表表示的合并|Linked-list union
+把较短成员表接入较长表，只给短表的成员更换代表元。|Append the shorter list to the longer and change representatives only for its members.
+updates per member ≤ ⌊log₂ n⌋|每次更换代表后，所属集合至少翻倍。|Each change at least doubles the member's set size.
+groups = [[1],[2],[3],[4]]
+while len(groups)>1:
+    groups.sort(key=len)
+    a,b = groups.pop(0),groups.pop(0)
+    b.extend(a)
+    groups.append(b)
+    print(*a,'→',b[0])
+
+@19.3|不相交集合森林|Disjoint-set forests
+沿父指针查根，每次合并把较小树挂到较大树下。|Follow parent links to roots, then attach the smaller tree to the larger.
+size(new root)=size(a)+size(b)|打印父指针数组。|Read the parent array after each union.
+p,s = list(range(5)),[1]*5
+def root(x):
+    while p[x]!=x: x=p[x]
+    return x
+for a,b in [(0,1),(2,3),(1,2)]:
+    a,b = root(a),root(b)
+    if s[a]<s[b]: a,b=b,a
+    p[b],s[a] = a,s[a]+s[b]
+    print(*p)
+
+@19.4*|路径压缩与按秩合并|Path compression and union by rank
+追踪一次查找前后的父指针。同一路径下次查询更短。|Compare parent links before and after a find. Later queries use shorter paths.
+m operations = O(m α(n))|该序列界需配合按秩合并；本例单独展示压缩。|The sequence bound also assumes union by rank. Here we isolate compression.
+p = [0,0,1,2,3]
+def find(x):
+    if p[x]!=x: p[x]=find(p[x])
+    return p[x]
+print(*p)
+find(4)
+print(*p)
