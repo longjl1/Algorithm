@@ -1047,3 +1047,20 @@
 }
 
 [data-theme="dark"] .assignment-lines { opacity: .85; }
+
+.liquid-demo {
+  position: relative;
+  isolation: isolate;
+}
+.demo-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .demo-ink { display: none; }
+}

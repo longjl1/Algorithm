@@ -18,6 +18,8 @@ function Beads({ values, slug }: { values: string[]; slug: string }) {
             layout="position"
             transition={{ duration: 0.26 }}
             key={v + "-" + idx}
+            data-liquid-node={op ? undefined : JSON.stringify([v, idx])}
+            data-liquid-state={j}
             className={op ? "bead-operator" : "bead"}
             style={op ? {} : { background: heat[c], color: heatInk[c] }}
           >
@@ -53,6 +55,8 @@ function SubsequenceTable({ course, step }: { course: Course; step: number }) {
             return (
               <span
                 key={j}
+                data-liquid-node={`cell-${r}-${j}`}
+                data-liquid-state={`${current}-${used}-${seen.get(r + "/" + j) ?? ""}`}
                 style={{
                   background: fill,
                   color: current
@@ -94,6 +98,8 @@ export default function Figure({
               {Array.from({ length: Number(values[1]) }, (_, n) => (
                 <span
                   key={n}
+                  data-liquid-node={`slot-${n}`}
+                  data-liquid-state={n < Number(values[0])}
                   style={{
                     background: n < Number(values[0]) ? heat[n % 7] : undefined,
                   }}
@@ -114,6 +120,8 @@ export default function Figure({
                 {f.values.map((v, j) => (
                   <span
                     key={j}
+                    data-liquid-node={`dp-${n}-${j}`}
+                    data-liquid-state={`${v}-${n === step}`}
                     style={{
                       background: heat[Number(v) % 7],
                       color: heatInk[Number(v) % 7],

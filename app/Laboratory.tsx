@@ -1,4 +1,5 @@
 "use client";
+import LiquidDemo from "@/components/LiquidDemo";
 import AppearanceRail from "@/components/AppearanceRail";
 import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
 import {algorithmBook, sectionReading} from "@/lib/algorithm-book";
@@ -775,7 +776,11 @@ export default function Laboratory({
           </div>
 
           <section className={`experiment experiment-${active}`}>
-            <div className="visual">
+            <LiquidDemo
+              key={active}
+              className="visual"
+              frame={{ kmeans: kState, sort: sortState, xor: xorState, bandit }[active]}
+            >
               {active === "kmeans" && (
                 <KMeansPlot
                   state={kState}
@@ -788,7 +793,7 @@ export default function Laboratory({
               {active === "sort" && <SortPlot state={sortState} li={li} />}
               {active === "xor" && <XorPlot state={xorState} />}
               {active === "bandit" && <BanditPlot state={bandit} li={li} />}
-            </div>
+            </LiquidDemo>
             <div className="step-note" aria-live="polite">
               <p>
                 {stepDescription(
@@ -1300,33 +1305,32 @@ function KMeansPlot({
           </g>
         )}
         {state.points.map((p, i) => (
-          <g
+          <motion.g
             key={i}
             className="data-point"
+            initial={false}
+            animate={{ x: p.x, y: p.y }}
+            transition={{ type: "spring", stiffness: 220, damping: 25 }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               setHistory((h) => [...h, state]);
               dragging.current = i;
             }}
           >
-            <circle cx={p.x} cy={p.y} r="12" fill="transparent" />
-            <motion.circle
-              cx={p.x}
-              cy={p.y}
+            <circle r="12" fill="transparent" />
+            <circle
               r="6.8"
+              data-liquid-node={`point-${i}`}
+              data-liquid-state={`${p.x},${p.y},${p.group}`}
               fill={palette[p.group] ?? "var(--unassigned)"}
-              initial={false}
-              animate={{ cx: p.x, cy: p.y }}
-              transition={{ type: "spring", stiffness: 220, damping: 25 }}
             />
             <text
-              x={p.x}
-              y={p.y + 2.5}
+              y={2.5}
               style={{ fill: heatInk[groupStops[p.group]] }}
             >
               {p.group >= 0 ? String.fromCharCode(97 + p.group) : ""}
             </text>
-          </g>
+          </motion.g>
         ))}
         {state.centers.map((c, i) => (
           <motion.g
@@ -1336,7 +1340,12 @@ function KMeansPlot({
             animate={{ x: c.x, y: c.y }}
             transition={{ duration: 0.48, ease: "easeInOut" }}
           >
-            <circle r="14" fill={palette[i]} />
+            <circle
+              r="14"
+              fill={palette[i]}
+              data-liquid-node={`center-${i}`}
+              data-liquid-state={`${c.x},${c.y}`}
+            />
             <text y="4" style={{ fill: heatInk[groupStops[i]] }}>
               {String.fromCharCode(65 + i)}
             </text>
@@ -1356,6 +1365,8 @@ function SortPlot({ state, li }: { state: SortState; li: number }) {
           <motion.div
             layout
             key={n}
+            data-liquid-node={`sort-${n}`}
+            data-liquid-state={`${i}-${i === state.index ? state.phase : ""}`}
             style={{ backgroundColor: heat[n - 1], color: heatInk[n - 1] }}
             className={`sort-ball ${i === state.index ? "current" : ""} ${i < state.index ? "sorted" : ""} ${state.index < state.values.length && i === state.index - 1 ? "comparison" : ""}`}
             animate={{
@@ -1436,27 +1447,51 @@ function XorPlot({ state }: { state: XorState }) {
             </g>
           ))}
           <g>
-            <circle cx="70" cy="65" r="15" />
+            <circle
+              cx="70" cy="65" r="15"
+              data-liquid-node="x1"
+              data-liquid-state={state.epoch}
+            />
             <text x="70" y="70">
               x₁
             </text>
-            <circle cx="70" cy="155" r="15" />
+            <circle
+              cx="70" cy="155" r="15"
+              data-liquid-node="x2"
+              data-liquid-state={state.epoch}
+            />
             <text x="70" y="160">
               x₂
             </text>
           </g>
           <g>
-            <circle cx="220" cy="65" r="15" />
+            <circle
+              cx="220" cy="65" r="15"
+              data-liquid-node="h1"
+              data-liquid-state={state.epoch}
+              data-liquid-delay="140"
+            />
             <text x="220" y="70">
               h₁
             </text>
-            <circle cx="220" cy="155" r="15" />
+            <circle
+              cx="220" cy="155" r="15"
+              data-liquid-node="h2"
+              data-liquid-state={state.epoch}
+              data-liquid-delay="140"
+            />
             <text x="220" y="160">
               h₂
             </text>
           </g>
           <g>
-            <circle cx="365" cy="110" r="17" className="output" />
+            <circle
+              cx="365" cy="110" r="17"
+              data-liquid-node="out"
+              data-liquid-state={state.epoch}
+              data-liquid-delay="290"
+              className="output"
+            />
             <text x="365" y="115">
               ŷ
             </text>
@@ -1470,6 +1505,9 @@ function XorPlot({ state }: { state: XorState }) {
             <motion.div
               key={`${a}${b}`}
               className="prediction-ball"
+              data-liquid-node={`prediction-${a}-${b}`}
+              data-liquid-state={out.toFixed(2)}
+              data-liquid-delay="290"
               style={{
                 backgroundColor: heat[Math.round(out * 6)],
                 color: heatInk[Math.round(out * 6)],
@@ -1505,6 +1543,8 @@ function BanditPlot({ state, li }: { state: BanditState; li: number }) {
               opacity={state.last && state.last.arm !== i ? 0.9 : 1}
             >
               <circle
+                data-liquid-node={`arm-${i}`}
+                data-liquid-state={`${state.counts[i]}-${i === state.last?.arm}`}
                 cx={positions[i]}
                 cy="120"
                 r="19"

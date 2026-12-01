@@ -7,6 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { algorithmBook, sectionReading } from "@/lib/algorithm-book";
 import { chapters, lessons, names, type Course } from "./model";
 import { Header, useLanguage, MathNotes } from "./Chrome";
+import LiquidDemo from "@/components/LiquidDemo";
 import Figure from "./Figure";
 import Rail from "./Rail";
 export default function Reader({
@@ -99,7 +100,9 @@ export default function Reader({
               ))}
             </nav>
           )}
-          <Figure course={course} step={step} i={i} />
+          <LiquidDemo frame={frame}>
+            <Figure course={course} step={step} i={i} />
+          </LiquidDemo>
           <p className="frame-note" aria-live="polite">
             {sort
               ? (en

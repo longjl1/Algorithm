@@ -7,6 +7,18 @@ const inks: Record<string, string> = {
   selected: "var(--selected-edge)",
   current: "var(--current-edge)",
 };
+function nodeFill(n: GraphScene["nodes"][number]) {
+  return n.color === "black"
+    ? "var(--black-node)"
+    : n.color === "red"
+      ? "var(--red-node)"
+      : n.state === "current"
+        ? "var(--current-edge)"
+        : n.state === "selected"
+          ? "var(--selected-edge)"
+          : "var(--node)";
+}
+
 export default function Network({
   scene,
   i,
@@ -35,6 +47,13 @@ export default function Network({
         (e.state === "idle" ? "" : i ? " highlighted" : " 高亮"),
     )
     .join(", ");
+  // Flow and matching frames can update an incident edge while its vertex keeps the same fill.
+  const incidentEdges = new Map(nodes.map((n) => [n.id, [] as string[]]));
+  for (const edge of scene.edges) {
+    const stamp = JSON.stringify([edge.u, edge.v, edge.label, edge.state]);
+    incidentEdges.get(edge.u)!.push(stamp);
+    incidentEdges.get(edge.v)!.push(stamp);
+  }
   const reserved = nodes.flatMap((n) => [
     { x: n.px, y: n.py, w: n.r + 3, h: 14 },
     ...(n.detail
@@ -160,17 +179,18 @@ export default function Network({
                 rx={n.r}
                 ry="10"
                 stroke={n.color ? "var(--node-outline)" : undefined}
-                fill={
-                  n.color === "black"
-                    ? "var(--black-node)"
-                    : n.color === "red"
-                      ? "var(--red-node)"
-                      : n.state === "current"
-                        ? "var(--current-edge)"
-                        : n.state === "selected"
-                          ? "var(--selected-edge)"
-                          : "var(--node)"
-                }
+                data-liquid-node={id + n.id}
+                data-liquid-state={JSON.stringify([
+                  n.state,
+                  n.detail,
+                  n.label,
+                  n.color,
+                  n.x,
+                  n.y,
+                  incidentEdges.get(n.id),
+                ])}
+                data-liquid-fill={nodeFill(n)}
+                fill={nodeFill(n)}
               />
               <text
                 className="vertex-name"
