@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   applyAppearance,
   appearanceKey,
@@ -18,6 +18,10 @@ const options = [
 
 export default function AppearanceRail({ english }: { english: boolean }) {
   const group = useId();
+  const host = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const focusOnOpen = useRef(false);
+  const [open, setOpen] = useState(false);
   const [preference, setPreference] = useState<Appearance>("system");
   useEffect(() => {
     const media = matchMedia(darkQuery);
@@ -42,6 +46,47 @@ export default function AppearanceRail({ english }: { english: boolean }) {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    if (open && focusOnOpen.current) {
+      host.current
+        ?.querySelector<HTMLInputElement>("input:checked")
+        ?.focus({ preventScroll: true });
+      focusOnOpen.current = false;
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (!host.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (host.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        trigger.current?.focus({ preventScroll: true });
+      }
+      setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  function enterOptions() {
+    if (open) {
+      host.current
+        ?.querySelector<HTMLInputElement>("input:checked")
+        ?.focus({ preventScroll: true });
+    } else {
+      focusOnOpen.current = true;
+      setOpen(true);
+    }
+  }
+
   function choose(next: Appearance) {
     applyAppearance(next);
     setPreference(next);
@@ -54,25 +99,79 @@ export default function AppearanceRail({ english }: { english: boolean }) {
 
   const language = english ? "en" : "zh";
   const name = english ? "Appearance" : "外观";
+  const selected = options.find((option) => option.value === preference)!;
   return (
-    <fieldset className="appearance-rail" aria-label={name}>
-      <span className="appearance-dial" aria-hidden="true" />
-      {options.map(({ value, Icon, ...labels }) => (
-        <label className="appearance-stop" key={value}>
-          <input
-            type="radio"
-            name={group}
-            value={value}
-            checked={preference === value}
-            aria-label={labels[language]}
-            onChange={() => choose(value)}
-          />
-          <Icon aria-hidden="true" />
-          <span className="appearance-tip" aria-hidden="true">
-            {labels[language]}
-          </span>
-        </label>
-      ))}
-    </fieldset>
+    <div
+      className="appearance-control"
+      ref={host}
+      data-open={open}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType !== "mouse" ||
+          host.current?.querySelector("input:focus-visible")
+        )
+          return;
+        if (host.current?.contains(document.activeElement))
+          trigger.current?.focus({ preventScroll: true });
+        setOpen(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        className="appearance-toggle"
+        type="button"
+        ref={trigger}
+        aria-label={name + " · " + selected[language]}
+        aria-controls={group}
+        aria-expanded={open}
+        tabIndex={open ? -1 : 0}
+        onClick={enterOptions}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            enterOptions();
+          }
+        }}
+      >
+        {options.map(({ value, Icon }) => (
+          <Icon key={value} data-mode={value} aria-hidden />
+        ))}
+      </button>
+      <fieldset
+        id={group}
+        className="appearance-rail"
+        aria-label={name}
+        inert={!open}
+      >
+        <span className="appearance-dial" aria-hidden="true" />
+        {options.map(({ value, Icon, ...labels }) => (
+          <label className="appearance-stop" key={value}>
+            <input
+              type="radio"
+              name={group}
+              value={value}
+              checked={preference === value}
+              aria-label={labels[language]}
+              onChange={() => choose(value)}
+              onClick={(event) => {
+                if (event.detail && !matchMedia("(hover: hover)").matches) {
+                  trigger.current?.focus({ preventScroll: true });
+                  setOpen(false);
+                }
+              }}
+            />
+            <Icon aria-hidden="true" />
+            <span className="appearance-tip" aria-hidden="true">
+              {labels[language]}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
   );
 }

@@ -91,10 +91,64 @@
 }
 
 /* Three detents on one track. The input targets extend beyond the visible dial. */
-.appearance-rail {
+.appearance-control {
   --slot: 36px;
-  --detent: 0;
   position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.appearance-control[data-open="true"] {
+  width: calc(3 * var(--slot));
+}
+button.appearance-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--primary-foreground);
+}
+.appearance-toggle::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  outline: 1px solid var(--brand);
+  outline-offset: 2px;
+}
+.appearance-toggle svg {
+  position: relative;
+  grid-area: 1 / 1;
+  display: none;
+  width: 15px;
+  height: 15px;
+}
+html:not([data-appearance]) .appearance-toggle [data-mode="system"],
+[data-appearance="system"] .appearance-toggle [data-mode="system"],
+[data-appearance="light"] .appearance-toggle [data-mode="light"],
+[data-appearance="dark"] .appearance-toggle [data-mode="dark"] {
+  display: block;
+}
+.appearance-control[data-open="true"] .appearance-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+.appearance-rail {
+  --detent: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(8px);
   isolation: isolate;
   display: inline-flex;
   flex: none;
@@ -104,6 +158,11 @@
   padding: 0;
   min-inline-size: 0;
   border: 0;
+}
+.appearance-control[data-open="true"] .appearance-rail {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
 }
 [data-appearance="light"] .appearance-rail {
   --detent: 1;
@@ -208,12 +267,24 @@ html:not([data-appearance]) .appearance-stop:first-of-type,
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .appearance-control {
+    transition: width 200ms ease-out;
+  }
+  .appearance-rail {
+    transition:
+      opacity 150ms ease-out,
+      transform 200ms ease-out;
+  }
   .appearance-dial,
   .appearance-dial::after {
     transition: transform 220ms cubic-bezier(0.22, 0.72, 0.22, 1);
   }
 }
 @media (forced-colors: active) {
+  .appearance-toggle {
+    color: ButtonText;
+  }
+
   .appearance-stop input {
     opacity: 1;
     position: static;
