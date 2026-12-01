@@ -206,7 +206,13 @@ export default function Reader({
               {lines.map((line, k) => (
                 <span
                   key={k}
-                  className={k + 1 === frame.line ? "active-line" : frame.highlight.includes(k+1) ? "operation-line" : ""}
+                  className={
+                    k + 1 === frame.line
+                      ? "active-line"
+                      : frame.highlight.includes(k + 1)
+                        ? "operation-line"
+                        : ""
+                  }
                 >
                   <i aria-hidden="true">{k + 1}</i>
                   {line}

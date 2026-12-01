@@ -204,8 +204,8 @@ const info = {
       "怎样把下一颗球插进已经排好的部分？",
       "Where should the next ball enter the sorted row?",
     ],
-    source: ["Algorithms §2.1", "Algorithms §2.1"],
-    url: "https://algs4.cs.princeton.edu/21elementary/",
+    source: ["算法导论（第 4 版）§2.1", "Introduction to Algorithms (4e) §2.1"],
+    url: "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
   },
   xor: {
     name: ["XOR 神经网络", "XOR neural network"],

@@ -30,14 +30,14 @@ f(6)
 
 @14.4|最长公共子序列|Longest common subsequence
 末字符相同时延长对角线答案，否则继承上方或左方的较大值。|Matching letters extend the diagonal. Otherwise inherit the larger top or left value.
-Lᵢⱼ=Lᵢ₋₁ⱼ₋₁+1 (match)|每行记录新增一个字符后的最优长度。|Each row adds a character to the first prefix.
+Lᵢⱼ=Lᵢ₋₁ⱼ₋₁+1 (match)|坐标从 1 开始。暖色是新算出的格，紫色是它读取的前驱，边缘的零表示空串。|Coordinates start at one. The warm cell is new, purple cells are its dependencies and edge zeros represent empty strings.
 a,b = 'CAB','ACB'
 prev = [0]*(len(b)+1)
-for x in a:
+for i,x in enumerate(a,1):
     row = [0]
     for j,y in enumerate(b,1):
         row.append(prev[j-1]+1 if x==y else max(prev[j],row[-1]))
-    print(*row)
+        print(i,j,x,y,row[j])
     prev = row
 
 @14.5|最优二叉搜索树|Optimal binary search trees

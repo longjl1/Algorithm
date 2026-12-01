@@ -96,6 +96,42 @@ function Beads({ values, slug }: { values: string[]; slug: string }) {
     </div>
   );
 }
+function SubsequenceTable({ course, step }: { course: Course; step: number }) {
+  const cells = course.frames.map((f) => f.values);
+  const [row, col, x, y] = cells[step];
+  const activeRow = Number(row),
+    activeCol = Number(col);
+  const rows = Math.max(...cells.map((c) => Number(c[0]))) + 1;
+  const cols = Math.max(...cells.map((c) => Number(c[1]))) + 1;
+  const seen = new Map(
+    cells.slice(0, step + 1).map((c) => [c[0] + "/" + c[1], c[4]]),
+  );
+  return (
+    <div className="dp-figure">
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r}>
+          {Array.from({ length: cols }, (_, j) => {
+            const current = r === activeRow && j === activeCol;
+            const used =
+              x === y
+                ? r === activeRow - 1 && j === activeCol - 1
+                : (r === activeRow - 1 && j === activeCol) ||
+                  (r === activeRow && j === activeCol - 1);
+            const fill = current ? heat[5] : used ? heat[1] : "#e9e5e9";
+            return (
+              <span
+                key={j}
+                style={{ background: fill, color: used ? "white" : "#362b37" }}
+              >
+                {!r || !j ? "0" : (seen.get(r + "/" + j) ?? "·")}
+              </span>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
 export default function Figure({
   course,
   step,
@@ -131,6 +167,8 @@ export default function Figure({
               {i ? "Writes" : "本次写入"} {values[2]}
             </p>
           </div>
+        ) : course.slug === "14.4" ? (
+          <SubsequenceTable course={course} step={step} />
         ) : dp ? (
           <div className="dp-figure">
             {course.frames.slice(0, step + 1).map((f, n) => (
