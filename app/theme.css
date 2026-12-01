@@ -148,8 +148,8 @@ html:not([data-appearance]) .appearance-toggle [data-mode="system"],
   top: 0;
   visibility: hidden;
   opacity: 0;
-  transform: translateX(8px);
   isolation: isolate;
+  width: calc(3 * var(--slot));
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -162,7 +162,6 @@ html:not([data-appearance]) .appearance-toggle [data-mode="system"],
 .appearance-control[data-open="true"] .appearance-rail {
   visibility: visible;
   opacity: 1;
-  transform: translateX(0);
 }
 [data-appearance="light"] .appearance-rail {
   --detent: 1;
@@ -268,16 +267,53 @@ html:not([data-appearance]) .appearance-stop:first-of-type,
 }
 @media (prefers-reduced-motion: no-preference) {
   .appearance-control {
-    transition: width 200ms ease-out;
+    --travel: 280ms cubic-bezier(0.32, 0, 0.18, 1);
+    transition: width var(--travel);
   }
   .appearance-rail {
     transition:
-      opacity 150ms ease-out,
-      transform 200ms ease-out;
+      opacity 80ms linear 200ms,
+      visibility 0s linear 280ms;
+  }
+  .appearance-toggle {
+    transition: opacity 80ms linear 200ms;
+  }
+  .appearance-control[data-open="true"]
+    :is(.appearance-rail, .appearance-toggle) {
+    transition: opacity 100ms ease-out;
+  }
+  .appearance-rail::before {
+    transition: inset var(--travel);
   }
   .appearance-dial,
   .appearance-dial::after {
-    transition: transform 220ms cubic-bezier(0.22, 0.72, 0.22, 1);
+    transition: transform var(--travel);
+  }
+  .appearance-stop {
+    --position: 0;
+    transition:
+      transform var(--travel),
+      opacity 110ms ease-out;
+  }
+  .appearance-stop:nth-of-type(2) {
+    --position: 1;
+  }
+  .appearance-stop:nth-of-type(3) {
+    --position: 2;
+  }
+
+  /* All three stops converge on the center of the 44px trigger. */
+  .appearance-control[data-open="false"] .appearance-rail::before {
+    inset-inline: calc(100% - 38px) 6px;
+  }
+  .appearance-control[data-open="false"] .appearance-dial {
+    transform: translateX(calc(2.5 * var(--slot) - 22px));
+  }
+  .appearance-control[data-open="false"] .appearance-stop {
+    transform: translateX(calc((2.5 - var(--position)) * var(--slot) - 22px));
+  }
+  .appearance-control[data-open="false"] .appearance-stop:not(:has(:checked)) {
+    opacity: 0;
   }
 }
 @media (forced-colors: active) {
