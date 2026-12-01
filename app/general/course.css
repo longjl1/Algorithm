@@ -798,3 +798,27 @@
     font-size: 14px;
   }
 }
+
+.value-slot, .insertion-slot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+}
+.insertion-slot {
+  min-width: clamp(30px, 4vw, 48px);
+}
+.held-bead {
+  position: absolute;
+  justify-self: center;
+  bottom: calc(100% + 9px);
+}
+.scan-registers {
+  gap: clamp(30px, 6vw, 74px);
+}
+.scan-registers small {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.3;
+}

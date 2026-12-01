@@ -1,30 +1,56 @@
 "use client";
-import { motion, MotionConfig } from "motion/react";
 import { heat, heatInk } from "../heat";
 import type { Course } from "./model";
 import Network from "./Network";
-function Beads({ values, slug }: { values: string[]; slug: string }) {
-  const occurrences = new Map<string, number>();
+function Beads({
+  values,
+  slug,
+  i,
+  held,
+}: {
+  values: string[];
+  slug: string;
+  i: number;
+  held?: string;
+}) {
+  const registers = slug === "1.1";
   return (
-    <div className="beads">
+    <div className={registers ? "beads scan-registers" : "beads"}>
       {values.map((v, j) => {
-        const idx = occurrences.get(v) || 0;
-        occurrences.set(v, idx + 1);
         const op = ["→", "≤", "/", "·", "∅"].includes(v);
-        const c =
+        const stop =
           slug === "2.1" ? ({ "2": 0, "4": 3, "5": 4, "7": 6 }[v] ?? 2) : j % 7;
         return (
-          <motion.span
-            layout="position"
-            transition={{ duration: 0.26 }}
-            key={v + "-" + idx}
-            data-liquid-node={op ? undefined : JSON.stringify([v, idx])}
-            data-liquid-state={j}
-            className={op ? "bead-operator" : "bead"}
-            style={op ? {} : { background: heat[c], color: heatInk[c] }}
+          <div
+            key={j}
+            className={slug === "2.1" ? "insertion-slot" : "value-slot"}
           >
-            {v}
-          </motion.span>
+            <span
+              data-liquid-node={op ? undefined : `slot-${j}`}
+              className={op ? "bead-operator" : "bead"}
+              style={op ? {} : { background: heat[stop], color: heatInk[stop] }}
+            >
+              {v}
+            </span>
+            {held && j === values.length - 1 && (
+              <span
+                data-liquid-node="held"
+                className="bead held-bead"
+                style={{ background: heat[3], color: heatInk[3] }}
+              >
+                {held}
+              </span>
+            )}
+            {registers && (
+              <small>
+                {
+                  (i ? ["Input", "Minimum so far"] : ["读入值", "当前最小值"])[
+                    j
+                  ]
+                }
+              </small>
+            )}
+          </div>
         );
       })}
     </div>
@@ -56,7 +82,7 @@ function SubsequenceTable({ course, step }: { course: Course; step: number }) {
               <span
                 key={j}
                 data-liquid-node={`cell-${r}-${j}`}
-                data-liquid-state={`${current}-${used}-${seen.get(r + "/" + j) ?? ""}`}
+
                 style={{
                   background: fill,
                   color: current
@@ -90,54 +116,71 @@ export default function Figure({
   const graph = course.frames[step].graph;
   if (graph) return <Network scene={graph} i={i} title={course.title[i]} />;
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="figure" role="img" aria-label={values.join(" · ")}>
-        {table ? (
-          <div className="array-figure">
-            <div>
-              {Array.from({ length: Number(values[1]) }, (_, n) => (
-                <span
-                  key={n}
-                  data-liquid-node={`slot-${n}`}
-                  data-liquid-state={n < Number(values[0])}
-                  style={{
-                    background: n < Number(values[0]) ? heat[n % 7] : undefined,
-                  }}
-                />
-              ))}
-            </div>
-            <p>
-              {i ? "Capacity" : "容量"} {values[1]}　·　
-              {i ? "Writes" : "本次写入"} {values[2]}
-            </p>
-          </div>
-        ) : course.slug === "14.4" ? (
-          <SubsequenceTable course={course} step={step} />
-        ) : dp ? (
-          <div className="dp-figure">
-            {course.frames.slice(0, step + 1).map((f, n) => (
-              <div key={n}>
-                {f.values.map((v, j) => (
-                  <span
-                    key={j}
-                    data-liquid-node={`dp-${n}-${j}`}
-                    data-liquid-state={`${v}-${n === step}`}
-                    style={{
-                      background: heat[Number(v) % 7],
-                      color: heatInk[Number(v) % 7],
-                      opacity: n === step ? 1 : 0.9,
-                    }}
-                  >
-                    {v}
-                  </span>
-                ))}
-              </div>
+    <div
+      className="figure"
+      role="img"
+      aria-label={
+        course.slug === "1.1"
+          ? i
+            ? `Input ${values[0]}, minimum so far ${values[1]}`
+            : `读入值 ${values[0]}，当前最小值 ${values[1]}`
+          : values.join(" · ")
+      }
+    >
+      {table ? (
+        <div className="array-figure">
+          <div>
+            {Array.from({ length: Number(values[1]) }, (_, n) => (
+              <span
+                key={n}
+                data-liquid-node={`slot-${n}`}
+
+                style={{
+                  background: n < Number(values[0]) ? heat[n % 7] : undefined,
+                }}
+              />
             ))}
           </div>
-        ) : (
-          <Beads values={values} slug={course.slug} />
-        )}
-      </div>
-    </MotionConfig>
+          <p>
+            {i ? "Capacity" : "容量"} {values[1]}　·　
+            {i ? "Writes" : "本次写入"} {values[2]}
+          </p>
+        </div>
+      ) : course.slug === "14.4" ? (
+        <SubsequenceTable course={course} step={step} />
+      ) : dp ? (
+        <div className="dp-figure">
+          {course.frames.slice(0, step + 1).map((f, n) => (
+            <div key={n}>
+              {f.values.map((v, j) => (
+                <span
+                  key={j}
+                  data-liquid-node={`dp-${n}-${j}`}
+
+                  style={{
+                    background: heat[Number(v) % 7],
+                    color: heatInk[Number(v) % 7],
+                    opacity: n === step ? 1 : 0.9,
+                  }}
+                >
+                  {v}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <Beads
+          values={values}
+          slug={course.slug}
+          i={i}
+          held={
+            course.slug === "2.1" && values.includes("·")
+              ? course.frames[0].values.at(-1)
+              : undefined
+          }
+        />
+      )}
+    </div>
   );
 }

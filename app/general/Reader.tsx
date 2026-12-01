@@ -9,6 +9,7 @@ import { chapters, lessons, names, type Course } from "./model";
 import { Header, useLanguage, MathNotes } from "./Chrome";
 import LiquidDemo from "@/components/LiquidDemo";
 import Figure from "./Figure";
+import { chapterTransfers } from "./transfers";
 import Rail from "./Rail";
 export default function Reader({
   course,
@@ -100,7 +101,7 @@ export default function Reader({
               ))}
             </nav>
           )}
-          <LiquidDemo frame={frame}>
+          <LiquidDemo key={course.slug} frame={frame} step={step} transfers={chapterTransfers(course, step)}>
             <Figure course={course} step={step} i={i} />
           </LiquidDemo>
           <p className="frame-note" aria-live="polite">

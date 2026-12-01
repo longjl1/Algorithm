@@ -716,34 +716,7 @@
   font-size: 13px;
   font-weight: 500;
 }
-.network .signal-wave {
-  stroke-width: 2.5;
-  stroke-dasharray: 0.32 1.2;
-  stroke-linecap: round;
-  opacity: 0;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .network .signal-wave {
-    animation: forward-wave 0.38s ease-in-out both;
-  }
-  @keyframes forward-wave {
-    0% {
-      stroke-dashoffset: 0.32;
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.85;
-    }
-    82% {
-      opacity: 0.85;
-    }
-    100% {
-      stroke-dashoffset: -1;
-      opacity: 0;
-    }
-  }
-}
+
 .bandit-estimates {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1064,3 +1037,10 @@
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .demo-ink { display: none; }
 }
+
+[data-liquid-arriving] {
+  opacity: 0 !important;
+}
+
+.sort-ball[data-raised="insert"] { transform: translateY(-27px); }
+.sort-ball[data-raised="compare"] { transform: translateY(-15px); }

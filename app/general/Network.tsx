@@ -23,10 +23,12 @@ export default function Network({
   scene,
   i,
   title,
+  scope = "graph-",
 }: {
   scene: GraphScene;
   i: number;
   title: string;
+  scope?: string;
 }) {
   const id = useId();
   // A fixed coordinate system keeps node positions independent of the active frame.
@@ -47,13 +49,6 @@ export default function Network({
         (e.state === "idle" ? "" : i ? " highlighted" : " 高亮"),
     )
     .join(", ");
-  // Flow and matching frames can update an incident edge while its vertex keeps the same fill.
-  const incidentEdges = new Map(nodes.map((n) => [n.id, [] as string[]]));
-  for (const edge of scene.edges) {
-    const stamp = JSON.stringify([edge.u, edge.v, edge.label, edge.state]);
-    incidentEdges.get(edge.u)!.push(stamp);
-    incidentEdges.get(edge.v)!.push(stamp);
-  }
   const reserved = nodes.flatMap((n) => [
     { x: n.px, y: n.py, w: n.r + 3, h: 14 },
     ...(n.detail
@@ -179,16 +174,7 @@ export default function Network({
                 rx={n.r}
                 ry="10"
                 stroke={n.color ? "var(--node-outline)" : undefined}
-                data-liquid-node={id + n.id}
-                data-liquid-state={JSON.stringify([
-                  n.state,
-                  n.detail,
-                  n.label,
-                  n.color,
-                  n.x,
-                  n.y,
-                  incidentEdges.get(n.id),
-                ])}
+                data-liquid-node={scope + n.id}
                 data-liquid-fill={nodeFill(n)}
                 fill={nodeFill(n)}
               />
@@ -216,7 +202,7 @@ export default function Network({
         {scene.caption[i] && <figcaption>{scene.caption[i]}</figcaption>}
       </figure>
       {scene.companion && (
-        <Network scene={scene.companion} i={i} title={title} />
+        <Network scene={scene.companion} i={i} title={title} scope={scope + "companion-"} />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import LiquidDemo from "@/components/LiquidDemo";
+import LiquidDemo, { type Transfer } from "@/components/LiquidDemo";
 import AppearanceRail from "@/components/AppearanceRail";
 import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
 import {algorithmBook, sectionReading} from "@/lib/algorithm-book";
@@ -392,6 +392,33 @@ export default function Laboratory({
         : active === "xor"
           ? xorState.epoch / epochsPerStep
           : bandit.step;
+  function workspaceTransfers(): Transfer[] {
+    if (active === "kmeans" && kState.phase === "center") {
+      const before = kHistory.at(-1);
+      if (before?.step !== kState.step - 1) return [];
+      return kState.points.flatMap((p, i) =>
+        p.group !== before.points[i].group
+          ? [{ from: `point-${i}`, to: `center-${p.group}`, color: palette[p.group] }]
+          : []);
+    }
+    if (active === "sort") {
+      const before = sortHistory.at(-1);
+      if (!before || before.step !== sortState.step - 1 || before.phase !== "insert") return [];
+      return sortState.values.flatMap((n, to) => {
+        const from = before.values.indexOf(n);
+        return from === to ? [] : [{ from: `sort-${from}`, to: `sort-${to}`,
+          previous: true, carry: true, bend: -12 }];
+      });
+    }
+    if (active === "xor" && xorState.epoch > 0) {
+      return [
+        ...["x1", "x2"].flatMap(from => ["h1", "h2"].map(to =>
+          ({ from, to, color: heat[0], duration: 475 }))),
+        ...["h1", "h2"].map(from => ({ from, to: "out", color: heat[4], delay: 340, duration: 475 })),
+      ];
+    }
+    return [];
+  }
   const [extent, setExtent] = useState<Record<Experiment, number>>({
     sort: 12,
     kmeans: 24,
@@ -779,6 +806,8 @@ export default function Laboratory({
             <LiquidDemo
               key={active}
               className="visual"
+              step={currentStep}
+              transfers={workspaceTransfers()}
               frame={{ kmeans: kState, sort: sortState, xor: xorState, bandit }[active]}
             >
               {active === "kmeans" && (
@@ -1321,7 +1350,6 @@ function KMeansPlot({
             <circle
               r="6.8"
               data-liquid-node={`point-${i}`}
-              data-liquid-state={`${p.x},${p.y},${p.group}`}
               fill={palette[p.group] ?? "var(--unassigned)"}
             />
             <text
@@ -1344,7 +1372,6 @@ function KMeansPlot({
               r="14"
               fill={palette[i]}
               data-liquid-node={`center-${i}`}
-              data-liquid-state={`${c.x},${c.y}`}
             />
             <text y="4" style={{ fill: heatInk[groupStops[i]] }}>
               {String.fromCharCode(65 + i)}
@@ -1357,32 +1384,19 @@ function KMeansPlot({
 }
 
 function SortPlot({ state, li }: { state: SortState; li: number }) {
-  const reduced = useReducedMotion();
   return (
     <div className="sort-stage">
       <div className="ball-row">
         {state.values.map((n, i) => (
-          <motion.div
-            layout
-            key={n}
-            data-liquid-node={`sort-${n}`}
-            data-liquid-state={`${i}-${i === state.index ? state.phase : ""}`}
+          <div
+            key={i}
+            data-liquid-node={`sort-${i}`}
             style={{ backgroundColor: heat[n - 1], color: heatInk[n - 1] }}
             className={`sort-ball ${i === state.index ? "current" : ""} ${i < state.index ? "sorted" : ""} ${state.index < state.values.length && i === state.index - 1 ? "comparison" : ""}`}
-            animate={{
-              y: i === state.index ? (state.phase === "insert" ? -27 : -15) : 0,
-            }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : {
-                    layout: { type: "spring", stiffness: 210, damping: 23 },
-                    y: { type: "spring", stiffness: 240, damping: 19 },
-                  }
-            }
+            data-raised={i === state.index ? state.phase : undefined}
           >
             <span>{n}</span>
-          </motion.div>
+          </div>
         ))}
       </div>
       <div className="sort-caption">
@@ -1429,28 +1443,12 @@ function XorPlot({ state }: { state: XorState }) {
                     : "negative"
                 }
               />
-              {state.epoch > 0 && (
-                <line
-                  key={state.epoch}
-                  className="signal-wave"
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  pathLength={1}
-                  style={{
-                    animationDelay: i < 4 ? "0ms" : "330ms",
-                    stroke: i < 4 ? heat[0] : heat[4],
-                  }}
-                />
-              )}
             </g>
           ))}
           <g>
             <circle
               cx="70" cy="65" r="15"
               data-liquid-node="x1"
-              data-liquid-state={state.epoch}
             />
             <text x="70" y="70">
               x₁
@@ -1458,7 +1456,6 @@ function XorPlot({ state }: { state: XorState }) {
             <circle
               cx="70" cy="155" r="15"
               data-liquid-node="x2"
-              data-liquid-state={state.epoch}
             />
             <text x="70" y="160">
               x₂
@@ -1468,8 +1465,6 @@ function XorPlot({ state }: { state: XorState }) {
             <circle
               cx="220" cy="65" r="15"
               data-liquid-node="h1"
-              data-liquid-state={state.epoch}
-              data-liquid-delay="140"
             />
             <text x="220" y="70">
               h₁
@@ -1477,8 +1472,6 @@ function XorPlot({ state }: { state: XorState }) {
             <circle
               cx="220" cy="155" r="15"
               data-liquid-node="h2"
-              data-liquid-state={state.epoch}
-              data-liquid-delay="140"
             />
             <text x="220" y="160">
               h₂
@@ -1488,8 +1481,6 @@ function XorPlot({ state }: { state: XorState }) {
             <circle
               cx="365" cy="110" r="17"
               data-liquid-node="out"
-              data-liquid-state={state.epoch}
-              data-liquid-delay="290"
               className="output"
             />
             <text x="365" y="115">
@@ -1505,9 +1496,6 @@ function XorPlot({ state }: { state: XorState }) {
             <motion.div
               key={`${a}${b}`}
               className="prediction-ball"
-              data-liquid-node={`prediction-${a}-${b}`}
-              data-liquid-state={out.toFixed(2)}
-              data-liquid-delay="290"
               style={{
                 backgroundColor: heat[Math.round(out * 6)],
                 color: heatInk[Math.round(out * 6)],
@@ -1543,8 +1531,6 @@ function BanditPlot({ state, li }: { state: BanditState; li: number }) {
               opacity={state.last && state.last.arm !== i ? 0.9 : 1}
             >
               <circle
-                data-liquid-node={`arm-${i}`}
-                data-liquid-state={`${state.counts[i]}-${i === state.last?.arm}`}
                 cx={positions[i]}
                 cy="120"
                 r="19"

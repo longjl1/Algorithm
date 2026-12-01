@@ -1,250 +1,287 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-type Shape = {
+export type Transfer = {
+  from: string;
+  to: string;
+  // A carried value leaves its old slot. Its label travels on the leading drop.
+  carry?: boolean;
+  previous?: boolean;
+  bend?: number;
+  delay?: number;
+  duration?: number;
+  color?: string;
+};
+
+type NodeBox = {
   x: number;
   y: number;
   rx: number;
   ry: number;
-  element: Element;
-  state: string;
-  color: string;
-  delay: number;
+  element: HTMLElement | SVGElement;
 };
-type Ripple = {
-  group: SVGGElement;
-  body: SVGEllipseElement;
-  tail: SVGEllipseElement;
-  shape: Shape;
-  born: number;
-  touched: number;
-  dx: number;
-  dy: number;
-  leaving: boolean;
-};
-const ns = "http://www.w3.org/2000/svg";
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
-function measure(element: Element, origin: DOMRect) {
-  const rect = element.getBoundingClientRect();
+function positions(container: HTMLElement) {
+  const origin = container.getBoundingClientRect();
+  const result = new Map<string, NodeBox>();
+  for (const element of container.querySelectorAll<HTMLElement | SVGElement>(
+    "[data-liquid-node]",
+  )) {
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height) continue;
+    result.set(element.dataset.liquidNode!, {
+      x: rect.left - origin.left + rect.width / 2,
+      y: rect.top - origin.top + rect.height / 2,
+      rx: rect.width / 2,
+      ry: rect.height / 2,
+      element,
+    });
+  }
+  return result;
+}
+
+const ns = "http://www.w3.org/2000/svg";
+function svg<K extends keyof SVGElementTagNameMap>(tag: K) {
+  return document.createElementNS(ns, tag);
+}
+function ease(t: number) {
+  const p = Math.max(0, Math.min(1, t));
+  return p * p * (3 - 2 * p);
+}
+
+// The front reaches the receiving node first. The rear stays pinned, then catches
+// up while the contact patch widens and relaxes back to the receiving contour.
+function droplet(
+  layer: SVGGElement,
+  link: Transfer,
+  source: NodeBox,
+  target: NodeBox,
+) {
+  const { element } = target;
+  const style = getComputedStyle(element);
+  const color =
+    link.color ??
+    element.dataset.liquidFill ??
+    (element instanceof SVGElement ? style.fill : style.backgroundColor);
+  const group = svg("g"),
+    shape = svg("g"),
+    neck = svg("path"),
+    tail = svg("ellipse"),
+    head = svg("ellipse");
+  group.dataset.from = link.from;
+  group.dataset.to = link.to;
+  shape.setAttribute("fill", color);
+  shape.append(neck, tail, head);
+  // Static graph vertices stay attached to their edges while the receiving rim yields.
+  const rim = link.carry ? null : svg("ellipse");
+  if (rim) {
+    rim.setAttribute("cx", String(target.x));
+    rim.setAttribute("cy", String(target.y));
+    rim.setAttribute(
+      "fill",
+      element.dataset.liquidFill ??
+        (element instanceof SVGElement ? style.fill : style.backgroundColor),
+    );
+    group.append(rim);
+  }
+  group.append(shape);
+  const label = link.carry ? svg("text") : null;
+  if (label) {
+    label.textContent = element.textContent;
+    label.setAttribute("fill", style.color);
+    label.style.font = style.font;
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("dominant-baseline", "central");
+    group.append(label);
+    element.dataset.liquidArriving = "";
+  }
+  layer.append(group);
+  const dx = target.x - source.x,
+    dy = target.y - source.y;
+  const len = Math.hypot(dx, dy);
+  const bend = link.bend ?? 0;
+  const startR = Math.min(source.rx, source.ry);
+  const endR = Math.min(target.rx, target.ry);
+  function point(t: number) {
+    const arc = 4 * t * (1 - t) * bend;
+    return [
+      source.x + dx * t - (dy / len) * arc,
+      source.y + dy * t + (dx / len) * arc,
+    ];
+  }
+  function draw(t: number) {
+    const lead = ease(t / 0.64);
+    const rear = ease((t - 0.27) / 0.67);
+    const [hx, hy] = point(lead),
+      [tx, ty] = point(rear);
+    const length = Math.hypot(hx - tx, hy - ty);
+    const angle =
+      length > 0.01 ? Math.atan2(hy - ty, hx - tx) : Math.atan2(dy, dx);
+    const stretch = Math.sin(Math.PI * lead);
+    const contact = Math.sin(Math.PI * ease((t - 0.57) / 0.43));
+    const size = link.carry ? 1 : 0.56;
+    const front = endR * (link.carry ? 1 : ease(t / 0.13)) * size;
+    const back = startR * (1 - ease((t - 0.12) / 0.82)) * size;
+    const rx = front * (1 + 0.38 * stretch - 0.12 * contact);
+    const ry = front * (1 - 0.22 * stretch + 0.15 * contact);
+    shape.setAttribute(
+      "transform",
+      `translate(${tx} ${ty}) rotate(${(angle * 180) / Math.PI})`,
+    );
+    // Attach both sides of the neck tangentially at 30 degrees on each lobe.
+    // At short distances the ellipses already overlap and form the contact patch.
+    const x0 = back * 0.5,
+      x1 = length - rx * 0.5;
+    const a = (back * Math.sqrt(3)) / 2,
+      b = (ry * Math.sqrt(3)) / 2;
+    const mid = (x0 + x1) / 2,
+      reach = (x1 - x0) * 0.22;
+    const waist = Math.min(a, b) * 0.18;
+    const tangentA = Math.min(reach, (a - waist) * Math.sqrt(3));
+    const slopeB = ry / (Math.max(rx, 0.01) * Math.sqrt(3));
+    const tangentB = Math.min(reach, (b - waist) / Math.max(0.01, slopeB));
+    const top = a - tangentA / Math.sqrt(3),
+      tip = b - tangentB * slopeB;
+    neck.setAttribute(
+      "d",
+      x1 <= x0
+        ? ""
+        : [
+            `M${x0} ${-a} C${x0 + tangentA} ${-top} ${mid - reach} ${-waist} ${mid} ${-waist}`,
+            `S${x1 - tangentB} ${-tip} ${x1} ${-b} L${x1} ${b}`,
+            `C${x1 - tangentB} ${tip} ${mid + reach} ${waist} ${mid} ${waist}`,
+            `S${x0 + tangentA} ${top} ${x0} ${a}Z`,
+          ].join(" "),
+    );
+    tail.setAttribute("rx", String(back));
+    tail.setAttribute("ry", String(back));
+    head.setAttribute("cx", String(length));
+    head.setAttribute("rx", String(rx));
+    head.setAttribute("ry", String(ry));
+    if (rim) {
+      rim.setAttribute("rx", String(target.rx * (1 + 0.15 * contact)));
+      rim.setAttribute("ry", String(target.ry * (1 + 0.1 * contact)));
+    }
+    if (label) {
+      label.setAttribute("x", String(hx));
+      label.setAttribute("y", String(hy));
+    }
+  }
+  draw(0);
+  if (link.delay) group.setAttribute("visibility", "hidden");
   return {
-    x: rect.left - origin.left + rect.width / 2,
-    y: rect.top - origin.top + rect.height / 2,
-    rx: rect.width / 2,
-    ry: rect.height / 2,
+    draw(t: number) {
+      if (link.delay) group.removeAttribute("visibility");
+      draw(t);
+    },
+    remove() {
+      group.remove();
+      if (label) delete element.dataset.liquidArriving;
+    },
+    delay: link.delay ?? 0,
+    duration: link.duration ?? 790,
   };
 }
 
-function ellipse(
-  el: SVGEllipseElement,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-) {
-  el.setAttribute("cx", String(x));
-  el.setAttribute("cy", String(y));
-  el.setAttribute("rx", String(rx));
-  el.setAttribute("ry", String(ry));
-}
-
-// Paint only the moving contours on a shared underlay. Labels, graph edges and hit targets stay native.
 export default function LiquidDemo({
   frame,
+  step,
+  transfers,
   children,
   className = "",
 }: {
   frame: unknown;
+  step: number;
+  transfers: Transfer[];
   children: ReactNode;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const layer = useRef<SVGGElement>(null);
-  const refresh = useRef<() => void>(() => {});
-  const id = useId();
+  const snapshot = useRef<{
+    frame: unknown;
+    step: number;
+    nodes: ReturnType<typeof positions>;
+  } | null>(null);
+  const stop = useRef<() => void>(() => {});
 
   useLayoutEffect(() => {
-    const container = host.current!;
-    const ink = layer.current!;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const ripples = new Map<string, Ripple>();
-    let previous = new Map<string, Shape>();
-    let raf = 0;
-
-    function clear() {
-      cancelAnimationFrame(raf);
-      raf = 0;
-      ripples.clear();
-      ink.replaceChildren();
+    const media = matchMedia(
+      "(prefers-reduced-motion: reduce), (forced-colors: active)",
+    );
+    function reset() {
+      stop.current();
+      if (snapshot.current && host.current)
+        snapshot.current.nodes = positions(host.current);
     }
-
-    function disturb(
-      key: string,
-      shape: Shape,
-      old: Shape | undefined,
-      leaving = false,
-    ) {
-      const now = performance.now();
-      let ripple = ripples.get(key);
-      if (!ripple) {
-        const group = document.createElementNS(ns, "g");
-        const body = document.createElementNS(ns, "ellipse");
-        const tail = document.createElementNS(ns, "ellipse");
-        group.append(body, tail);
-        ink.appendChild(group);
-        ripple = {
-          group,
-          body,
-          tail,
-          shape,
-          born: now,
-          touched: now,
-          dx: -0.85,
-          dy: -0.52,
-          leaving,
-        };
-        ripples.set(key, ripple);
-      }
-      const dx = (old?.x ?? shape.x) - shape.x;
-      const dy = (old?.y ?? shape.y) - shape.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 0.4) {
-        ripple.dx = dx / distance;
-        ripple.dy = dy / distance;
-      }
-      if (ripple.leaving !== leaving || now - ripple.touched > 160)
-        ripple.born = now;
-      ripple.shape = shape;
-      ripple.touched = now;
-      ripple.leaving = leaving;
-      ripple.group.setAttribute("fill", shape.color);
-    }
-
-    function draw(now: number) {
-      raf = 0;
-      const origin = container.getBoundingClientRect();
-      // Sample Motion's in-flight nodes together before writing SVG geometry.
-      const live = Array.from(ripples, ([key, r]) => ({
-        key,
-        r,
-        box: r.leaving ? r.shape : measure(r.shape.element, origin),
-      }));
-      for (const { key, r, box } of live) {
-        const delay = r.leaving ? 0 : r.shape.delay;
-        if (now < r.touched + delay) continue;
-        const age = Math.max(0, now - r.born - delay);
-        const since = Math.max(0, now - r.touched - delay);
-        const duration = r.leaving ? 250 : 440;
-        if (since >= duration) {
-          r.group.remove();
-          ripples.delete(key);
-          continue;
-        }
-        if (!r.leaving) {
-          const dx = r.shape.x - box.x,
-            dy = r.shape.y - box.y;
-          const length = Math.hypot(dx, dy);
-          if (length > 0.4) {
-            r.dx = dx / length;
-            r.dy = dy / length;
-          }
-        }
-        Object.assign(r.shape, box);
-        const release = 1 - smooth(Math.max(0, (since - 95) / (duration - 95)));
-        const stretch = r.leaving
-          ? 1 - release
-          : smooth(Math.min(1, age / 120)) * release;
-        const size = r.leaving ? 1 - smooth(since / duration) : 1;
-        const { x, y, rx, ry } = box;
-        ellipse(r.body, x, y, rx * size * (0.97 + 0.06 * stretch), ry * size);
-        ellipse(
-          r.tail,
-          x + r.dx * rx * 1.34 * stretch,
-          y + r.dy * ry * 1.34 * stretch,
-          rx * 0.52 * size,
-          ry * 0.52 * size,
-        );
-      }
-      if (ripples.size) raf = requestAnimationFrame(draw);
-    }
-
-    function capture(animate: boolean) {
-      const next = new Map<string, Shape>();
-      const origin = container.getBoundingClientRect();
-      for (const element of container.querySelectorAll<
-        HTMLElement | SVGElement
-      >("[data-liquid-node]")) {
-        const key = element.dataset.liquidNode!;
-        const style = getComputedStyle(element);
-        const color =
-          element.dataset.liquidFill ??
-          (element instanceof SVGElement ? style.fill : style.backgroundColor);
-        const shape = {
-          ...measure(element, origin),
-          element,
-          state: element.dataset.liquidState ?? "",
-          color,
-          delay: Number(element.dataset.liquidDelay ?? 0),
-        };
-        next.set(key, shape);
-        const old = previous.get(key);
-        if (
-          animate &&
-          (!old ||
-            old.state !== shape.state ||
-            old.element !== element ||
-            old.color !== color ||
-            Math.hypot(old.x - shape.x, old.y - shape.y) > 1)
-        )
-          disturb(key, shape, old);
-      }
-      if (animate)
-        for (const [key, old] of previous)
-          if (!next.has(key)) disturb(key, old, old, true);
-      previous = next;
-      if (ripples.size && !raf) raf = requestAnimationFrame(draw);
-    }
-
-    const reset = () => {
-      clear();
-      capture(false);
-    };
-    refresh.current = () => capture(!reduced.matches && !document.hidden);
-    reset();
     const theme = new MutationObserver(reset);
     theme.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],
     });
     window.addEventListener("resize", reset);
-    reduced.addEventListener("change", reset);
+    media.addEventListener("change", reset);
     document.addEventListener("visibilitychange", reset);
     return () => {
-      clear();
+      stop.current();
+      snapshot.current = null;
       theme.disconnect();
       window.removeEventListener("resize", reset);
-      reduced.removeEventListener("change", reset);
+      media.removeEventListener("change", reset);
       document.removeEventListener("visibilitychange", reset);
     };
   }, []);
+
   useLayoutEffect(() => {
-    refresh.current();
-  }, [frame]);
+    const prev = snapshot.current;
+    if (prev && prev.frame === frame && prev.step === step) return;
+    stop.current();
+    const nodes = positions(host.current!);
+    snapshot.current = { frame, step, nodes };
+    // A seek or reset selects a snapshot. Only a consecutive forward action is replayed.
+    if (
+      !prev ||
+      step !== prev.step + 1 ||
+      !transfers.length ||
+      document.hidden ||
+      matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)")
+        .matches
+    )
+      return;
+
+    const active = new Set<ReturnType<typeof droplet>>();
+    for (const link of transfers) {
+      const from = (link.previous ? prev.nodes : nodes).get(link.from);
+      const to = nodes.get(link.to);
+      if (from && to && Math.hypot(from.x - to.x, from.y - to.y) > 2)
+        active.add(droplet(layer.current!, link, from, to));
+    }
+    if (!active.size) return;
+    const start = performance.now();
+    let raf = 0;
+    function tick(now: number) {
+      for (const drop of active) {
+        const t = (now - start - drop.delay) / drop.duration;
+        if (t >= 1) {
+          drop.remove();
+          active.delete(drop);
+        } else if (t >= 0) drop.draw(t);
+      }
+      if (active.size) raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    stop.current = () => {
+      cancelAnimationFrame(raf);
+      for (const drop of active) drop.remove();
+      active.clear();
+    };
+  }, [frame, step, transfers]);
 
   return (
     <div ref={host} className={`liquid-demo ${className}`}>
       <svg className="demo-ink" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id={id} x="-15%" y="-15%" width="130%" height="130%">
-            <feGaussianBlur stdDeviation="1.6" />
-            <feColorMatrix
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 15 -6"
-            />
-          </filter>
-        </defs>
-        <g ref={layer} filter={`url(#${id})`} />
+        <g ref={layer} />
       </svg>
       {children}
     </div>
