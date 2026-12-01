@@ -123,6 +123,15 @@
   width: clamp(85px, 18vw, 220px);
   flex-shrink: 0;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .index-mark circle {
+    animation: index-wave var(--wave-period) ease-in-out infinite;
+  }
+  @keyframes index-wave {
+    0%, 100% { transform: translateY(calc(-1 * var(--wave-amplitude))); }
+    50% { transform: translateY(var(--wave-amplitude)); }
+  }
+}
 .index-actions {
   display: flex;
   justify-content: space-between;

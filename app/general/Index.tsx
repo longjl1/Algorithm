@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { type CSSProperties, useId, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { lessons, chapters, parts } from "./model";
@@ -114,20 +114,51 @@ export default function Index({ english }: { english: boolean }) {
     </div>
   );
 }
+// Each strand samples the same traveling wave a little later than the one in front.
+const waveDuration = 5.4;
+const waveColumns = 21;
+const strands = [
+  { lag: 0.16, radius: 1.3, opacity: 0.36, y: 44 },
+  { lag: 0.08, radius: 1.85, opacity: 0.65, y: 48 },
+  { lag: 0, radius: 2.65, opacity: 1, y: 52 },
+];
+
 function IndexMark() {
+  const gradient = useId();
   return (
-    <svg className="index-mark" viewBox="0 0 180 100" aria-hidden="true">
-      {Array.from({ length: 7 }, (_, j) =>
-        Array.from({ length: 7 }, (_, k) => (
-          <circle
-            key={j + "-" + k}
-            cx={18 + j * 23}
-            cy={50 + Math.sin(j * 0.69 + k * 0.42) * (k + 1) * 5}
-            r={2 + k * 0.3}
-            fill={heat[j]}
-          />
-        )),
-      )}
+    <svg className="index-mark" viewBox="0 0 180 100" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="6" x2="174">
+          {heat.map((color, n) => (
+            <stop key={color} offset={n / (heat.length - 1)} stopColor={color} />
+          ))}
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${gradient})`} style={{ "--wave-period": `${waveDuration}s` } as CSSProperties}>
+        {strands.map(({ lag, radius, opacity, y }) => (
+          <g key={lag} opacity={opacity}>
+            {Array.from({ length: waveColumns }, (_, column) => {
+              const x = column / (waveColumns - 1);
+              const amplitude = 9 + 15 * Math.sin(Math.PI * x);
+              const phase = 2 - 1.2 * x - lag;
+              const offset = -amplitude * Math.cos(2 * Math.PI * phase);
+              return (
+                <circle
+                  key={column}
+                  cx={6 + x * 168}
+                  cy={y}
+                  r={radius}
+                  transform={`translate(0 ${offset.toFixed(3)})`}
+                  style={{
+                    "--wave-amplitude": `${amplitude.toFixed(3)}px`,
+                    animationDelay: `${(-phase * waveDuration).toFixed(3)}s`,
+                  } as CSSProperties}
+                />
+              );
+            })}
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
