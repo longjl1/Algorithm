@@ -162,21 +162,26 @@ html:not([data-appearance]) .appearance-toggle [data-mode="system"],
 [data-appearance="dark"] .appearance-control {
   --detent: 2;
 }
-.appearance-control::before {
-  content: "";
-  position: absolute;
-  inset: 7px 6px;
-  opacity: 0;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 25%, transparent);
-  pointer-events: none;
+/* The drops and their joining thread share three continuously interpolated positions. */
+@property --liquid-front {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
-.appearance-control[data-open="true"]::before {
-  inset-inline: 0;
-  opacity: 1;
+@property --liquid-back {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --liquid-feeler {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 .appearance-liquid {
+  --liquid-front: var(--liquid-x);
+  --liquid-back: var(--liquid-x);
+  --liquid-feeler: var(--liquid-x);
   position: absolute;
   right: 0;
   top: 0;
@@ -184,8 +189,37 @@ html:not([data-appearance]) .appearance-toggle [data-mode="system"],
   height: 44px;
   pointer-events: none;
 }
-.appearance-liquid :is(.liquid-head, .liquid-neck, .liquid-tip, .liquid-tail) {
-  transform: translateX(var(--liquid-x));
+.liquid-head {
+  transform: translateX(var(--liquid-front));
+}
+.liquid-tail {
+  transform: translateX(var(--liquid-back));
+}
+.liquid-tip {
+  transform: translateX(var(--liquid-feeler));
+}
+.liquid-neck {
+  transform: translateX(calc((var(--liquid-front) + var(--liquid-back)) / 2));
+}
+.liquid-filament {
+  --left-end: min(
+    var(--liquid-front),
+    var(--liquid-back),
+    var(--liquid-feeler)
+  );
+  --right-end: max(
+    var(--liquid-front),
+    var(--liquid-back),
+    var(--liquid-feeler)
+  );
+  x: var(--left-end);
+  width: calc(var(--right-end) - var(--left-end));
+}
+.liquid-residue {
+  transform: translate(var(--liquid-x), 22px);
+}
+.appearance-control[data-open="true"] .liquid-residue {
+  transform: translate(calc((var(--stop) + 0.5) * var(--slot)), 34px);
 }
 /* The focus ring follows the same stop as the liquid, outside the filter. */
 .appearance-dial {
@@ -274,22 +308,20 @@ html:not([data-appearance]) .appearance-stop:first-of-type,
     :is(.appearance-rail, .appearance-toggle) {
     transition: opacity 100ms ease-out;
   }
-  .appearance-control::before {
+  .appearance-liquid {
     transition:
-      inset var(--travel),
-      opacity var(--travel);
+      --liquid-front 230ms cubic-bezier(0.15, 0.84, 0.24, 1),
+      --liquid-back 510ms cubic-bezier(0.55, 0.03, 0.38, 1),
+      --liquid-feeler 240ms cubic-bezier(0.22, 0.78, 0.24, 1);
   }
-  .liquid-head {
-    transition: transform 270ms cubic-bezier(0.22, 0.73, 0.26, 1);
+  .appearance-control[data-open="false"] .appearance-liquid {
+    transition:
+      --liquid-front var(--travel),
+      --liquid-back 490ms cubic-bezier(0.47, 0.06, 0.28, 1),
+      --liquid-feeler 320ms ease-out;
   }
-  .liquid-neck {
-    transition: transform 350ms cubic-bezier(0.4, 0.1, 0.25, 1);
-  }
-  .liquid-tail {
-    transition: transform 410ms cubic-bezier(0.45, 0.08, 0.24, 1);
-  }
-  .liquid-tip {
-    transition: transform 245ms cubic-bezier(0.2, 0.72, 0.22, 1);
+  .liquid-residue {
+    transition: transform 450ms cubic-bezier(0.42, 0.04, 0.23, 1);
   }
   .liquid-contour {
     animation: meniscus-turn 12s linear infinite;
@@ -310,12 +342,10 @@ html:not([data-appearance]) .appearance-stop:first-of-type,
     .appearance-control:has(.appearance-stop:nth-of-type(3):hover) {
       --aim: 2;
     }
-    .appearance-control[data-open="true"] .liquid-tip {
-      transform: translateX(
-        calc(
-          var(--liquid-x) + 11px *
-            clamp(-1, var(--aim, var(--detent)) - var(--detent), 1)
-        )
+    .appearance-control[data-open="true"] .appearance-liquid {
+      --liquid-feeler: calc(
+        var(--liquid-x) + 22px *
+          clamp(-1, var(--aim, var(--detent)) - var(--detent), 1)
       );
     }
   }

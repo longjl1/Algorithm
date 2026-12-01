@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 
 // A closed spline keeps the shallow lobes tangent as the silhouette turns.
 function liquidContour() {
@@ -52,14 +52,25 @@ export default function LiquidIndicator() {
         </filter>
       </defs>
       <g filter={`url(#${id})`}>
+        {/* A tapered junction at either end keeps the filament joined during long moves. */}
+        <rect className="liquid-filament" y="20.2" height="3.6" rx="1.8" />
+        {[0, 1, 2].map((stop) => (
+          <g
+            className="liquid-residue"
+            key={stop}
+            style={{ "--stop": stop } as CSSProperties}
+          >
+            <circle r="3.1" />
+          </g>
+        ))}
         <g className="liquid-tail">
-          <circle cy="22" r="6.4" />
+          <circle cy="22" r="7.2" />
         </g>
         <g className="liquid-neck">
-          <circle cy="22" r="9" />
+          <circle cy="22" r="4.4" />
         </g>
         <g className="liquid-tip">
-          <circle cy="22" r="7.5" />
+          <circle cy="22" r="6" />
         </g>
         <g className="liquid-head">
           <g transform="translate(0 22)">
