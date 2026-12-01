@@ -70,7 +70,9 @@ export default function LiquidIndicator() {
           <circle cy="22" r="4.4" />
         </g>
         <g className="liquid-tip">
-          <circle cy="22" r="6" />
+          <g transform="translate(0 22)">
+            <path className="liquid-wrap" d={contour} />
+          </g>
         </g>
         <g className="liquid-head">
           <g transform="translate(0 22)">

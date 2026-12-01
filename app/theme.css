@@ -198,6 +198,9 @@ html:not([data-appearance]) .appearance-toggle [data-mode="system"],
 .liquid-tip {
   transform: translateX(var(--liquid-feeler));
 }
+.liquid-wrap {
+  transform: scale(0.8);
+}
 .liquid-neck {
   transform: translateX(calc((var(--liquid-front) + var(--liquid-back)) / 2));
 }
@@ -343,10 +346,31 @@ html:not([data-appearance]) .appearance-stop:first-of-type,
       --aim: 2;
     }
     .appearance-control[data-open="true"] .appearance-liquid {
-      --liquid-feeler: calc(
-        var(--liquid-x) + 22px *
-          clamp(-1, var(--aim, var(--detent)) - var(--detent), 1)
-      );
+      --liquid-feeler: calc((var(--aim, var(--detent)) + 0.5) * var(--slot));
+    }
+    .liquid-wrap {
+      transition: transform 230ms cubic-bezier(0.2, 0.72, 0.24, 1);
+    }
+    .appearance-control[data-open="true"]:has(
+        .appearance-stop:hover input:not(:checked)
+      )
+      .liquid-wrap {
+      transform: scale(1.08, 1.04);
+    }
+    .appearance-control[data-open="true"] .appearance-stop:hover {
+      color: var(--primary-foreground);
+    }
+    .appearance-stop:hover input:not(:checked) + svg {
+      /* Keep the glyph in the page ink until the incoming liquid reaches it. */
+      animation: wrap-icon-ink 125ms step-end both;
+    }
+    @keyframes wrap-icon-ink {
+      from {
+        color: var(--muted-foreground);
+      }
+      to {
+        color: var(--primary-foreground);
+      }
     }
   }
   .appearance-dial {
