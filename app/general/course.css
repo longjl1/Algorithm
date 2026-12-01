@@ -645,3 +645,5 @@
     max-width: 325px;
   }
 }
+.index-main footer h2 { font-size: 1rem; color: var(--foreground); margin-bottom: 6px; }
+.index-main footer p { line-height: 1.65; }

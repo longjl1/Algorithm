@@ -1,7 +1,7 @@
 export const metadata = {
   title: "General Algorithms · Algorithm Studios",
   description:
-    "按《算法导论》第四版逐节学习，探索 35 章算法的演示、讲解、公式与 Python 示例。",
+    "用交互实验学习通用算法，查看公式、时间复杂度、Python 示例和相关教材章节。",
 };
 import "../lab.css";
 import "./course.css";

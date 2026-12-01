@@ -2,7 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { lessons, chapters, parts, book } from "./model";
+import { lessons, chapters, parts } from "./model";
+import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
 import { Header, MathNotes, useLanguage } from "./Chrome";
 import { heat } from "../heat";
 
@@ -24,7 +25,7 @@ export default function Index({ english }: { english: boolean }) {
       <main className="index-main">
         <div className="index-title">
           <div>
-            <small>{en ? "COURSE INDEX" : "课程目录"}　 /　 CLRS 4e</small>
+            <small>{en ? "COURSE INDEX" : "课程目录"}</small>
             <h1>{en ? "General Algorithms" : "通用算法"}</h1>
             <p>{en ? "35 chapters · 135 sections" : "35 章 · 135 节"}</p>
           </div>
@@ -101,7 +102,13 @@ export default function Index({ english }: { english: boolean }) {
         )}
         <MathNotes i={i} />
         <footer>
-          <a href={book}>Introduction to Algorithms · MIT Press ↗</a>
+          <h2>{en ? "Further reading" : "延伸阅读"}</h2>
+          <p>
+            {en
+              ? "Algorithm Studios uses interactive models and Python examples to explore algorithms. Section numbers point to related reading in the book."
+              : "Algorithm Studios 用交互模型和 Python 示例讲解算法。节号可用于查找教材中的对应内容。"}
+          </p>
+          <AlgorithmBookCitation english={en} />
         </footer>
       </main>
     </div>

@@ -1,4 +1,6 @@
 "use client";
+import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
+import {algorithmBook, sectionReading} from "@/lib/algorithm-book";
 
 import { ArrowRight, Pause, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -97,7 +99,7 @@ const copy = {
     pause: "Pause",
     reset: "Reset",
     params: "Parameters",
-    sources: "Textbook & source",
+    sources: "Textbooks & sources",
     step: "Step",
     menu: "Open algorithm index",
     close: "Close",
@@ -204,8 +206,8 @@ const info = {
       "怎样把下一颗球插进已经排好的部分？",
       "Where should the next ball enter the sorted row?",
     ],
-    source: ["算法导论（第 4 版）§2.1", "Introduction to Algorithms (4e) §2.1"],
-    url: "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+    source: [sectionReading("2.1", false), sectionReading("2.1", true)],
+    url: algorithmBook.url,
   },
   xor: {
     name: ["XOR 神经网络", "XOR neural network"],
@@ -970,7 +972,12 @@ export default function Laboratory({
               <span aria-hidden="true">{sourcesOpen ? "−" : "＋"}</span>
             </CollapsibleTrigger>
             <CollapsibleContent className="source-list">
-              {(Object.keys(info) as Experiment[]).map((id) => (
+              {(Object.keys(info) as Experiment[]).map((id) => id === "sort" ? (
+                <div key={id} className="source-book">
+                  <span>{info[id].name[li]} · §2.1</span>
+                  <AlgorithmBookCitation english={lang === "en"} />
+                </div>
+              ) : (
                 <a
                   key={id}
                   className={active === id ? "current" : ""}

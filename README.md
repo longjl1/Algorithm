@@ -1,6 +1,6 @@
 # { Algorithm Studios }
 
-A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms course follows the 35 chapters and 135 numbered sections of *Introduction to Algorithms*, fourth edition, with original explanations, worked examples and Python programs. The home page also links to K-Means, XOR and a reinforcement learning experiment.
+A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms course teaches with interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The home page also links to K-Means, XOR and a reinforcement learning experiment.
 
 ## Run locally
 
@@ -24,4 +24,10 @@ Development and production builds first run `python3 scripts/compile_courses.py`
 
 The bilingual lessons in `curriculum/*.lab` each contain a section identifier, titles, explanation, formula, symbol definitions and a Python program. After changing a lesson while the dev server is running, run the compiler again to regenerate the local traces.
 
-Textbook reference: [MIT Press, fourth edition](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/).
+## Publish the website
+
+After `npm run build`, deploy the contents of `.next/standalone/` as the Node service and start it with `node server.js`. The build includes the browser assets in that directory. The repository’s `archive/` contains historical study materials and stays in the private repository. Point any static asset hosting at the built assets only.
+
+## Further reading
+
+Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein. *Introduction to Algorithms*, 4th ed. MIT Press, 2022. [Publisher’s book page](https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/).

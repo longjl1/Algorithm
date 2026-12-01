@@ -76,8 +76,6 @@ export const parts = [
   [20, 25, "图算法", "Graph algorithms"],
   [26, 35, "专题", "Selected topics"],
 ] as const;
-export const book =
-  "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/";
 export const sectionIds = ["demo", "explanation", "formula", "code"];
 export const names = [
   ["演示", "算法讲解", "公式", "代码"],

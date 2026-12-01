@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { Play, Pause, ArrowRight, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { book, chapters, lessons, names, type Course } from "./model";
+import { algorithmBook, sectionReading } from "@/lib/algorithm-book";
+import { chapters, lessons, names, type Course } from "./model";
 import { Header, useLanguage, MathNotes } from "./Chrome";
 import Figure from "./Figure";
 import Rail from "./Rail";
@@ -245,8 +246,8 @@ export default function Reader({
             <small>{en ? "Expected final output" : "最后一行输出"}</small>
             <samp>{course.frames[max].values.join(" ")}</samp>
           </p>
-          <a className="book-source" href={book}>
-            CLRS · 4e · §{num} ↗
+          <a className="book-source" href={algorithmBook.url}>
+            {sectionReading(num, en)} ↗
           </a>
         </section>
         <footer className="neighbors">
