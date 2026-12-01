@@ -92,6 +92,11 @@
 
 /* Three detents on one track. The input targets extend beyond the visible dial. */
 .appearance-control {
+  --primary: #000;
+  --primary-foreground: #fff;
+  --muted-foreground: #000;
+  --ring: #000;
+  --liquid-edge: #000;
   --slot: 36px;
   --detent: 0;
   --liquid-x: calc(3 * var(--slot) - 22px);
@@ -100,6 +105,15 @@
   flex: none;
   width: 44px;
   height: 44px;
+}
+[data-theme="dark"] .appearance-control {
+  --muted-foreground: #bdbdbd;
+  --liquid-edge: #999;
+  --ring: #fff;
+}
+.appearance-control .appearance-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .appearance-control[data-open="true"] {
   --liquid-x: calc((var(--detent) + 0.5) * var(--slot));

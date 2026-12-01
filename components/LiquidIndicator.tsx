@@ -44,7 +44,7 @@ export default function LiquidIndicator() {
           />
           <feMorphology in="body" operator="dilate" radius="1" />
           <feOffset dx="0.4" dy="0.6" result="lip" />
-          <feFlood floodColor="var(--brand)" />
+          <feFlood floodColor="var(--liquid-edge)" />
           <feComposite in2="lip" operator="in" result="rim" />
           <feFlood floodColor="var(--primary)" />
           <feComposite in2="body" operator="in" />
