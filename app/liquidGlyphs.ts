@@ -1,4 +1,4 @@
-import { heat } from "./heat";
+import type { CanvasPalette } from "./heat";
 
 type Kind = "sort" | "kmeans" | "xor";
 type Drop = { x: number; y: number; r: number };
@@ -104,6 +104,7 @@ function drawConnections(
   drops: Drop[],
   lesson: number,
   active: number,
+  palette: CanvasPalette,
 ) {
   const phase = (lesson % 3) / 0.82;
   for (let layer = 0; layer < networkLayers.length - 1; layer++) {
@@ -126,15 +127,10 @@ function drawConnections(
       c.lineWidth = width;
       c.stroke();
     };
-    drawBand(0, 1, "rgba(17,17,17,.20)", 0.72);
+    drawBand(0, 1, palette.edge, 0.72);
     const head = phase - layer;
     if (active > 0.01 && head > 0 && head < 1.24)
-      drawBand(
-        Math.max(0, head - 0.24),
-        Math.min(1, head),
-        `rgba(17,17,17,${0.68 * active})`,
-        1.1,
-      );
+      drawBand(Math.max(0, head - 0.24), Math.min(1, head), palette.ink, 1.1);
   }
 }
 
@@ -198,7 +194,7 @@ function neck(c: Ctx, a: Drop, b: Drop, d: number) {
 }
 
 export function createLiquidGlyph(kind: Kind) {
-  const ink = heat[{ sort: 0, kmeans: 3, xor: 4 }[kind]];
+  const stop = { sort: 0, kmeans: 3, xor: 4 }[kind];
   const contacts = new Set<number>();
   let spray: Spray[] = [];
   let initialized = false;
@@ -210,6 +206,7 @@ export function createLiquidGlyph(kind: Kind) {
     active: number,
     dt: number,
     motion: boolean,
+    palette: CanvasPalette,
   ) => {
     const drops =
       kind === "sort"
@@ -218,7 +215,7 @@ export function createLiquidGlyph(kind: Kind) {
           ? clusterDrops(clock)
           : networkDrops(clock, active);
     if (kind === "xor") {
-      drawConnections(c, drops, lesson, active);
+      drawConnections(c, drops, lesson, active, palette);
     } else if (kind === "kmeans" && active > 0.01) {
       centers.forEach(([x, y], group) => {
         const members = drops.slice(group ? 3 : 0, group ? 5 : 3);
@@ -238,16 +235,17 @@ export function createLiquidGlyph(kind: Kind) {
           ),
           r: 4,
         };
-        for (const p of members)
-          stroke(c, p, center, `rgba(17,17,17,${active * 0.19})`, 0.8);
+        c.globalAlpha = active;
+        for (const p of members) stroke(c, p, center, palette.edge, 0.8);
         c.beginPath();
         c.arc(center.x, center.y, 4, 0, tau);
-        c.strokeStyle = `rgba(17,17,17,${active * 0.8})`;
+        c.strokeStyle = palette.ink;
         c.lineWidth = 1;
         c.stroke();
+        c.globalAlpha = 1;
       });
     }
-    c.fillStyle = ink;
+    c.fillStyle = palette.heat[stop];
     if (!motion) {
       spray = [];
       contacts.clear();

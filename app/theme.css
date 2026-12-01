@@ -1,0 +1,231 @@
+:root {
+  color-scheme: light;
+  --background: #fff;
+  --page: #fdfcfb;
+  --surface: #f1edf1;
+  --foreground: #211d24;
+  --ink: #111;
+  --muted-foreground: #625969;
+  --primary: #29232d;
+  --primary-foreground: #fff;
+  --primary-hover: #423446;
+  --muted: #e3dfe5;
+  --accent: #f5f2f5;
+  --border: #908593;
+  --ring: #716476;
+  --brand: #773279;
+  --word-gradient: linear-gradient(
+    90deg,
+    #51238c,
+    #943687 40%,
+    #ad3f57 72%,
+    #a04e18
+  );
+  --operation-line: #eee4ef;
+  --active-line: #e7d7eb;
+  --edge: #847b88;
+  --selected-edge: #82468b;
+  --current-edge: #b44b30;
+  --node: #d2cbd3;
+  --node-outline: #847b88;
+  --black-node: #322d34;
+  --red-node: #ae3c58;
+  --node-on-accent: #fff;
+  --current-halo: #f8ddcc;
+  --unassigned: #827487;
+  --reward: #956c12;
+  --heat-0: #51238c;
+  --heat-1: #7732a0;
+  --heat-2: #a13c99;
+  --heat-3: #ca5b85;
+  --heat-4: #e87c60;
+  --heat-5: #f3a746;
+  --heat-6: #f5cc52;
+  --cool-ink: #fff;
+  --warm-ink: #18131b;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #171619;
+  --page: #171619;
+  --surface: #232126;
+  --foreground: #f2eeea;
+  --ink: #f2eeea;
+  --muted-foreground: #b9b1bd;
+  --primary: #f2eeea;
+  --primary-foreground: #171619;
+  --primary-hover: #d8d1dd;
+  --muted: #39343e;
+  --accent: #37313c;
+  --border: #807985;
+  --ring: #c5a4ff;
+  --brand: #c5a4ff;
+  --word-gradient: linear-gradient(
+    90deg,
+    var(--heat-0),
+    var(--heat-2) 40%,
+    var(--heat-4) 72%,
+    var(--heat-6)
+  );
+  --operation-line: #342d39;
+  --active-line: #503d58;
+  --edge: #807985;
+  --selected-edge: var(--heat-0);
+  --current-edge: var(--heat-4);
+  --node: #bbb3bf;
+  --node-outline: #b9b1bd;
+  --black-node: #29262e;
+  --red-node: #ac4058;
+  --node-on-accent: #18131b;
+  --current-halo: #996449;
+  --unassigned: #a9a1af;
+  --reward: #f6d77d;
+  --heat-0: #a78be8;
+  --heat-1: #bb8ce3;
+  --heat-2: #d58acb;
+  --heat-3: #eb91ab;
+  --heat-4: #f7a08b;
+  --heat-5: #f8bb78;
+  --heat-6: #f6d77d;
+  --cool-ink: #18131b;
+}
+
+/* Three detents on one track. The input targets extend beyond the visible dial. */
+.appearance-rail {
+  --slot: 36px;
+  --detent: 0;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  border: 0;
+}
+[data-appearance="light"] .appearance-rail {
+  --detent: 1;
+}
+[data-appearance="dark"] .appearance-rail {
+  --detent: 2;
+}
+.appearance-rail::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 25%, transparent);
+}
+.appearance-dial {
+  position: absolute;
+  left: calc((var(--slot) - 26px) / 2);
+  top: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  transform: translateX(calc(var(--detent) * var(--slot)));
+  pointer-events: none;
+}
+.appearance-dial::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--brand);
+  border-radius: 50%;
+  clip-path: polygon(
+    0 0,
+    48% 0,
+    48% 50%,
+    100% 50%,
+    100% 100%,
+    52% 100%,
+    52% 50%,
+    0 50%
+  );
+  transform: rotate(calc(-45deg + var(--detent) * 45deg));
+}
+.appearance-stop {
+  position: relative;
+  width: var(--slot);
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.appearance-stop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.appearance-stop svg {
+  pointer-events: none;
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+html:not([data-appearance]) .appearance-stop:first-of-type,
+[data-appearance="system"] .appearance-stop:has([value="system"]),
+[data-appearance="light"] .appearance-stop:has([value="light"]),
+[data-appearance="dark"] .appearance-stop:has([value="dark"]) {
+  color: var(--primary-foreground);
+}
+.appearance-rail:has(:focus-visible) .appearance-dial {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.appearance-tip {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font:
+    11px/1.4 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.appearance-stop:focus-within:has(:focus-visible) .appearance-tip {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .appearance-stop:hover .appearance-tip {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .appearance-dial,
+  .appearance-dial::after {
+    transition: transform 220ms cubic-bezier(0.22, 0.72, 0.22, 1);
+  }
+}
+@media (forced-colors: active) {
+  .appearance-stop input {
+    opacity: 1;
+    position: static;
+    width: 16px;
+    height: 16px;
+  }
+  .appearance-stop svg,
+  .appearance-dial {
+    display: none;
+  }
+  .appearance-stop svg {
+    display: block;
+    width: 13px;
+  }
+}

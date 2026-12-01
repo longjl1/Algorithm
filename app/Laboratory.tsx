@@ -1,4 +1,5 @@
 "use client";
+import AppearanceRail from "@/components/AppearanceRail";
 import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
 import {algorithmBook, sectionReading} from "@/lib/algorithm-book";
 
@@ -704,15 +705,18 @@ export default function Laboratory({
           } as React.CSSProperties
         }
       >
-        <Button
-          size="custom"
-          variant="ghost"
-          className="language"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-          aria-label={lang === "zh" ? "Switch to English" : "切换至中文"}
-        >
-          {lang === "zh" ? "中文 / EN" : "EN / 中文"}
-        </Button>
+        <div className="home-preferences">
+          <AppearanceRail english={lang === "en"} />
+          <Button
+            size="custom"
+            variant="ghost"
+            className="language"
+            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+            aria-label={lang === "zh" ? "Switch to English" : "切换至中文"}
+          >
+            {lang === "zh" ? "中文 / EN" : "EN / 中文"}
+          </Button>
+        </div>
 
         <section className="masthead" id="home">
           <div className="masthead-title">
@@ -1164,7 +1168,7 @@ function DockIcon({ id }: { id: Experiment | "home" | "sources" }) {
           d="M20.8 2.5c7.7 0 11.8 3.9 11.8 9.5 0 2 1.7 3.6 4.3 4.3-2.7.9-4.3 2.4-4.3 4.8v3.5l-5.7-1.5v-4.2c0-4.7-2.5-7.6-6.1-8.2Z"
         />
         <path
-          fill="#ad9caa"
+          fill="var(--muted-foreground)"
           d="m26.9 23.1-3.1-2.2v-3.3c0-2.9-.9-5.3-3-6.9 3.6.6 6.1 3.5 6.1 8.2Z"
         />
         <circle
@@ -1214,7 +1218,7 @@ function DockIcon({ id }: { id: Experiment | "home" | "sources" }) {
           stroke="currentColor"
           strokeWidth="1.6"
           strokeLinejoin="round"
-          fill="white"
+          fill="var(--background)"
         >
           <path d="M5.3 4.3c5.4-.5 10.8 1.2 14.7 5v16.3c-4.3-3.4-9.4-4.9-14.7-4.4Z" />
           <path d="M20 9.3c3.9-3.8 9.3-5.5 14.7-5v16.9c-5.3-.5-10.4 1-14.7 4.4Z" />
@@ -1225,7 +1229,7 @@ function DockIcon({ id }: { id: Experiment | "home" | "sources" }) {
         />
         <path
           className="turning-page"
-          fill="#fffaf0"
+          fill="var(--surface)"
           stroke="currentColor"
           strokeWidth="1.35"
           strokeLinejoin="round"
@@ -1310,7 +1314,7 @@ function KMeansPlot({
               cx={p.x}
               cy={p.y}
               r="6.8"
-              fill={palette[p.group] ?? "#ada6b4"}
+              fill={palette[p.group] ?? "var(--unassigned)"}
               initial={false}
               animate={{ cx: p.x, cy: p.y }}
               transition={{ type: "spring", stiffness: 220, damping: 25 }}
@@ -1498,7 +1502,7 @@ function BanditPlot({ state, li }: { state: BanditState; li: number }) {
             <g
               key={i}
               className="action-ball"
-              opacity={state.last && state.last.arm !== i ? 0.48 : 1}
+              opacity={state.last && state.last.arm !== i ? 0.9 : 1}
             >
               <circle
                 cx={positions[i]}

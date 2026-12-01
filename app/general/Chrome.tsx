@@ -1,4 +1,5 @@
 "use client";
+import AppearanceRail from "@/components/AppearanceRail";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { appendix } from "./model";
@@ -42,6 +43,7 @@ export function Header({
         {detail && (
           <Link href={"/general" + q}>{en ? "Chapter index" : "章节目录"}</Link>
         )}
+        <AppearanceRail english={en} />
         <button
           onClick={toggle}
           aria-label={en ? "切换至中文" : "Switch to English"}

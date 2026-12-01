@@ -3,9 +3,9 @@ import { useId } from "react";
 import type { GraphScene } from "./model";
 
 const inks: Record<string, string> = {
-  idle: "#a69ba9",
-  selected: "#82468b",
-  current: "#cc5a39",
+  idle: "var(--edge)",
+  selected: "var(--selected-edge)",
+  current: "var(--current-edge)",
 };
 export default function Network({
   scene,
@@ -154,27 +154,34 @@ export default function Network({
               transform={`translate(${n.px} ${n.py})`}
             >
               {n.state === "current" && (
-                <ellipse rx={n.r + 4} ry="14" fill="#f8ddcc" />
+                <ellipse rx={n.r + 4} ry="14" fill="var(--current-halo)" />
               )}
               <ellipse
                 rx={n.r}
                 ry="10"
+                stroke={n.color ? "var(--node-outline)" : undefined}
                 fill={
                   n.color === "black"
-                    ? "#322d34"
+                    ? "var(--black-node)"
                     : n.color === "red"
-                      ? "#bc4460"
+                      ? "var(--red-node)"
                       : n.state === "current"
-                        ? "#c15132"
+                        ? "var(--current-edge)"
                         : n.state === "selected"
-                          ? "#794083"
-                          : "#e5dfe6"
+                          ? "var(--selected-edge)"
+                          : "var(--node)"
                 }
               />
               <text
                 className="vertex-name"
                 dy=".32em"
-                fill={n.state === "idle" && !n.color ? "#39303b" : "white"}
+                fill={
+                  n.color
+                    ? "white"
+                    : n.state === "idle"
+                      ? "var(--warm-ink)"
+                      : "var(--node-on-accent)"
+                }
               >
                 {n.label}
               </text>

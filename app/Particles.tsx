@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { readCanvasPalette } from "./heat";
 export type Trail = {
   from: [number, number];
   to: [number, number];
@@ -34,6 +35,7 @@ export function ParticleCanvas({
     const context = canvas.getContext("2d");
     if (!context) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let palette = readCanvasPalette(canvas);
     let frame = 0;
     let visible = true;
     let started: number | null = null;
@@ -78,7 +80,7 @@ export function ParticleCanvas({
       y: number,
       radius: number,
       alpha: number,
-      color = "#111",
+      color = palette.ink,
     ) => {
       context.globalAlpha = alpha;
       context.fillStyle = color;
@@ -132,7 +134,7 @@ export function ParticleCanvas({
               y,
               1 + (i % 3) * 0.35,
               Math.sin(progress * Math.PI) * 0.82,
-              path.color ?? (reward ? "#b08a12" : "#222"),
+              path.color ?? (reward ? palette.reward : palette.ink),
             );
           }
         });
@@ -177,6 +179,14 @@ export function ParticleCanvas({
     );
     const visibility = () =>
       document.hidden ? cancelAnimationFrame(frame) : start();
+    const themeObserver = new MutationObserver(() => {
+      palette = readCanvasPalette(canvas);
+      start();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     resizeObserver.observe(host);
     intersectionObserver.observe(canvas);
     preference.addEventListener("change", start);
@@ -184,6 +194,7 @@ export function ParticleCanvas({
     start();
     return () => {
       cancelAnimationFrame(frame);
+      themeObserver.disconnect();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       preference.removeEventListener("change", start);

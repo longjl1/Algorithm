@@ -49,11 +49,18 @@ function SubsequenceTable({ course, step }: { course: Course; step: number }) {
                 ? r === activeRow - 1 && j === activeCol - 1
                 : (r === activeRow - 1 && j === activeCol) ||
                   (r === activeRow && j === activeCol - 1);
-            const fill = current ? heat[5] : used ? heat[1] : "#e9e5e9";
+            const fill = current ? heat[5] : used ? heat[1] : "var(--muted)";
             return (
               <span
                 key={j}
-                style={{ background: fill, color: used ? "white" : "#362b37" }}
+                style={{
+                  background: fill,
+                  color: current
+                    ? heatInk[5]
+                    : used
+                      ? heatInk[1]
+                      : "var(--foreground)",
+                }}
               >
                 {!r || !j ? "0" : (seen.get(r + "/" + j) ?? "·")}
               </span>
@@ -110,7 +117,7 @@ export default function Figure({
                     style={{
                       background: heat[Number(v) % 7],
                       color: heatInk[Number(v) % 7],
-                      opacity: n === step ? 1 : 0.6,
+                      opacity: n === step ? 1 : 0.9,
                     }}
                   >
                     {v}

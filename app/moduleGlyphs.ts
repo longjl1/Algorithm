@@ -1,8 +1,9 @@
+import type { CanvasPalette } from "./heat";
+
 export type ModuleKind = "sort" | "kmeans" | "xor" | "bandit";
 
 type Ctx = CanvasRenderingContext2D;
 type Point = readonly [number, number];
-const ink = "#141414";
 const tau = 2 * Math.PI;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (t: number) => {
@@ -10,7 +11,7 @@ const smooth = (t: number) => {
   return u * u * (3 - 2 * u);
 };
 
-function dot(c: Ctx, x: number, y: number, r: number, fill: string = ink) {
+function dot(c: Ctx, x: number, y: number, r: number, fill: string) {
   c.fillStyle = fill;
   c.beginPath();
   c.arc(x, y, r, 0, tau);
@@ -41,18 +42,26 @@ function roundBox(
   c.fill();
 }
 
-function robot(c: Ctx, x: number, y: number, size: number, gaze: number) {
+function robot(
+  c: Ctx,
+  x: number,
+  y: number,
+  size: number,
+  gaze: number,
+  palette: CanvasPalette,
+) {
+  const { ink, paper } = palette;
   c.save();
   c.translate(x, y);
   c.scale(size, size);
   line(c, [0, -14], [0, -20], ink, 2.4);
-  dot(c, 0, -22, 2.8);
+  dot(c, 0, -22, 2.8, ink);
   roundBox(c, -20, -5, 4, 10, 2, ink);
   roundBox(c, 16, -5, 4, 10, 2, ink);
   roundBox(c, -16, -13.5, 32, 26, 7.5, ink);
   roundBox(c, -10, 15, 20, 4.5, 2.2, ink);
-  roundBox(c, -8 + gaze, -5, 4, 7, 2, "#fff");
-  roundBox(c, 4 + gaze, -5, 4, 7, 2, "#fff");
+  roundBox(c, -8 + gaze, -5, 4, 7, 2, paper);
+  roundBox(c, 4 + gaze, -5, 4, 7, 2, paper);
   c.restore();
 }
 
@@ -73,7 +82,9 @@ export function drawLearning(
   active: number,
   compact: boolean,
   en: boolean,
+  palette: CanvasPalette,
 ) {
+  const { ink, edge } = palette;
   const total = time % lessonDuration;
   const trial = Math.floor(total / 2),
     phase = total % 2;
@@ -87,7 +98,7 @@ export function drawLearning(
     for (const sign of [-1, 1]) {
       const chosen = sign === side;
       c.globalAlpha = active;
-      line(c, [sign * 10, -5], [sign * 51, -5], "#d6d0d4", 0.8);
+      line(c, [sign * 10, -5], [sign * 51, -5], edge, 0.8);
       if (chosen)
         line(
           c,
@@ -98,12 +109,12 @@ export function drawLearning(
         );
       c.globalAlpha = active;
       const lit = chosen && phase >= 0.7 && phase < 1.7;
-      c.strokeStyle = lit && reward ? "#ac790f" : "#888";
+      c.strokeStyle = lit && reward ? palette.reward : edge;
       c.lineWidth = 1.2;
       c.beginPath();
       c.arc(sign * 56, -5, 5, 0, tau);
       c.stroke();
-      if (lit) dot(c, sign * 56, -5, 2.6, reward ? "#bd8615" : "#888");
+      if (lit) dot(c, sign * 56, -5, 2.6, reward ? palette.reward : edge);
     }
     if (!compact) {
       c.globalAlpha = active;
@@ -120,5 +131,5 @@ export function drawLearning(
     }
   }
   c.globalAlpha = 1;
-  robot(c, x, y, 1.05 - 0.42 * active, side * active);
+  robot(c, x, y, 1.05 - 0.42 * active, side * active, palette);
 }

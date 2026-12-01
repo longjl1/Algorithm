@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { readCanvasPalette } from "./heat";
 import { createLiquidGlyph } from "./liquidGlyphs";
 import { drawLearning, lessonDuration, type ModuleKind } from "./moduleGlyphs";
 
@@ -21,6 +22,7 @@ export default function ModuleSphere({
     const ctx = canvas?.getContext("2d");
     if (!canvas || !control || !host || !ctx) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let palette = readCanvasPalette(canvas);
     const liquid = kind === "bandit" ? null : createLiquidGlyph(kind);
     let clock = 0;
     let elapsed = 0,
@@ -49,9 +51,9 @@ export default function ModuleSphere({
       ctx!.clearRect(-70, -45, 140, 90);
       if (liquid) {
         clock = reduced.matches ? 0 : clock + dt;
-        liquid(ctx!, clock, elapsed, progress, dt, !reduced.matches);
+        liquid(ctx!, clock, elapsed, progress, dt, !reduced.matches, palette);
       } else {
-        drawLearning(ctx!, elapsed, progress, compact, english);
+        drawLearning(ctx!, elapsed, progress, compact, english, palette);
       }
       if (!active && !progress) elapsed = 0;
       if (active || progress || (liquid && !reduced.matches))
@@ -102,6 +104,14 @@ export default function ModuleSphere({
       visible = entry.isIntersecting;
       refresh();
     });
+    const themeObserver = new MutationObserver(() => {
+      palette = readCanvasPalette(canvas);
+      refresh();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     resizeObserver.observe(canvas);
     observer.observe(canvas);
     resize();
@@ -115,6 +125,7 @@ export default function ModuleSphere({
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      themeObserver.disconnect();
       resizeObserver.disconnect();
       host.removeEventListener("pointerenter", enter);
       host.removeEventListener("pointerleave", leave);
