@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-Algorithm Studios 是一个支持中英文的交互式算法实验室，使用 Next.js、React、Motion 和 shadcn/ui 构建。在通用算法模块里，你可以逐步播放演示，对照同一组输入理解算法、公式和 Python 代码。135 个小节沿用《算法导论》第 4 版的编号，方便查找对应的延伸阅读。主页还提供 K-Means 聚类、XOR 神经网络和 ε-贪心强化学习实验。
+Algorithm Studios 是一个支持中英文的交互式算法实验室，使用 Next.js、React、Motion 和 shadcn/ui 构建。在通用算法模块里，你可以逐步播放演示，对照同一组输入理解算法、公式和 Python 代码。135 个小节沿用《算法导论》第 4 版的编号，方便查找对应的延伸阅读。机器学习模块从 KNN 开始，还可探索线性回归、逻辑回归、CART 决策树、K-Means 和 PCA。每个实验都能用画布上的同一组数据对照公式、时间复杂度和可运行的 Python。[进入机器学习实验室](https://algorithm-mauve.vercel.app/machine-learning?lang=zh)
 
 [![Algorithm Studios 主页，展示通用算法、机器学习、深度学习和强化学习四个实验入口](docs/images/homepage.png)](https://algorithm-mauve.vercel.app/?lang=zh)
 

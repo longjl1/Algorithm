@@ -25,10 +25,12 @@ export function Header({
   en,
   toggle,
   detail = false,
+  directory = "/general",
 }: {
   en: boolean;
   toggle: () => void;
   detail?: boolean;
+  directory?: string;
 }) {
   const q = "?lang=" + (en ? "en" : "zh");
   return (
@@ -41,7 +43,7 @@ export function Header({
       </Link>
       <div>
         {detail && (
-          <Link href={"/general" + q}>{en ? "Chapter index" : "章节目录"}</Link>
+          <Link href={directory + q}>{directory === "/general" ? (en ? "Chapter index" : "章节目录") : (en ? "Experiments" : "实验目录")}</Link>
         )}
         <AppearanceRail english={en} />
         <button

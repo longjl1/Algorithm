@@ -19,10 +19,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MotionConfig, motion, useReducedMotion } from "motion/react";
 
 import { heat, heatInk } from "./heat";
+import { type KState, advanceK, initialPoints, centerSeeds, palette } from "@/lib/machine-learning/kmeans";
+import KMeansPlot from "@/components/KMeansPlot";
 import StudioTitle from "./StudioTitle";
 import ModuleSphere from "./ModuleSphere";
 
@@ -34,13 +36,6 @@ const moduleNames = {
 } as const;
 type Lang = "zh" | "en";
 type Experiment = "kmeans" | "sort" | "xor" | "bandit";
-type Point = { x: number; y: number; group: number };
-type KState = {
-  points: Point[];
-  centers: Point[];
-  phase: "assign" | "center";
-  step: number;
-};
 type SortState = {
   values: number[];
   index: number;
@@ -107,31 +102,6 @@ const copy = {
     close: "Close",
   },
 };
-
-const groupStops = [0, 4, 2, 6];
-const palette = groupStops.map((i) => heat[i]);
-const initialPoints: Point[] = [
-  { x: 88, y: 78, group: 0 },
-  { x: 135, y: 112, group: 0 },
-  { x: 78, y: 158, group: 0 },
-  { x: 155, y: 177, group: 0 },
-  { x: 279, y: 70, group: 1 },
-  { x: 327, y: 110, group: 1 },
-  { x: 266, y: 150, group: 1 },
-  { x: 344, y: 177, group: 1 },
-  { x: 194, y: 244, group: 2 },
-  { x: 242, y: 278, group: 2 },
-  { x: 164, y: 304, group: 2 },
-  { x: 298, y: 312, group: 2 },
-  { x: 365, y: 275, group: 2 },
-  { x: 112, y: 252, group: 2 },
-].map((point) => ({ ...point, group: -1 }));
-const centerSeeds: Point[] = [
-  { x: 92, y: 95, group: 0 },
-  { x: 318, y: 99, group: 1 },
-  { x: 230, y: 285, group: 2 },
-  { x: 346, y: 262, group: 3 },
-];
 
 const epochsPerStep = 100;
 
@@ -234,45 +204,6 @@ const info = {
   { name: string[]; question: string[]; source: string[]; url: string }
 >;
 
-function advanceK(prev: KState): KState {
-  if (prev.phase === "assign") {
-    const points = prev.points.map((p) => {
-      let group = 0,
-        best = Infinity;
-      prev.centers.forEach((c, i) => {
-        const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2;
-        if (d < best) {
-          best = d;
-          group = i;
-        }
-      });
-      return { ...p, group };
-    });
-    return {
-      ...prev,
-      points,
-      phase: "center",
-      step: prev.step + 1,
-    };
-  }
-  const centers = prev.centers.map((c, group) => {
-    const members = prev.points.filter((p) => p.group === group);
-    return members.length
-      ? {
-          x: members.reduce((s, p) => s + p.x, 0) / members.length,
-          y: members.reduce((s, p) => s + p.y, 0) / members.length,
-          group,
-        }
-      : c;
-  });
-  return {
-    ...prev,
-    centers,
-    phase: "assign",
-    step: prev.step + 1,
-  };
-}
-
 function advanceSort(prev: SortState): SortState {
   if (prev.index >= prev.values.length) return prev;
   if (prev.phase === "compare") {
@@ -369,8 +300,6 @@ export default function Laboratory({
     last: null,
   });
   const [banditHistory, setBanditHistory] = useState<BanditState[]>([]);
-  const plotRef = useRef<SVGSVGElement>(null);
-  const dragging = useRef<number | null>(null);
   const t = copy[lang];
   const li = lang === "zh" ? 0 : 1;
 
@@ -648,8 +577,8 @@ export default function Laboratory({
   };
 
   const choose = (id: Experiment) => {
-    if (id === "sort") {
-      window.location.assign("/general?lang=" + lang);
+    if (id === "sort" || id === "kmeans") {
+      window.location.assign((id === "sort" ? "/general" : "/machine-learning") + "?lang=" + lang);
       return;
     }
     setActive(id);
@@ -706,16 +635,7 @@ export default function Laboratory({
     );
   };
 
-  const onDrag = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (dragging.current === null || !plotRef.current) return;
-    const matrix = plotRef.current.getScreenCTM();
-    if (!matrix) return;
-    const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(
-      matrix.inverse(),
-    );
-    const index = dragging.current;
-    const x = Math.max(24, Math.min(396, point.x));
-    const y = Math.max(24, Math.min(336, point.y));
+  const movePoint = (index: number, x: number, y: number) => {
     setKState((prev) => ({
       ...prev,
       points: prev.points.map((p, i) => (i === index ? { ...p, x, y } : p)),
@@ -813,10 +733,9 @@ export default function Laboratory({
               {active === "kmeans" && (
                 <KMeansPlot
                   state={kState}
-                  plotRef={plotRef}
-                  dragging={dragging}
-                  onDrag={onDrag}
-                  setHistory={setKHistory}
+                  english={lang === "en"}
+                  onMove={movePoint}
+                  onStart={() => setKHistory((h) => [...h, kState])}
                 />
               )}
               {active === "sort" && <SortPlot state={sortState} li={li} />}
@@ -1289,98 +1208,6 @@ function DockIcon({ id }: { id: Experiment | "home" | "sources" }) {
       </svg>
     );
   return <ModuleSphere kind={id} compact />;
-}
-
-function KMeansPlot({
-  state,
-  plotRef,
-  dragging,
-  onDrag,
-  setHistory,
-}: {
-  state: KState;
-  plotRef: React.RefObject<SVGSVGElement | null>;
-  dragging: React.MutableRefObject<number | null>;
-  onDrag: (e: React.PointerEvent<SVGSVGElement>) => void;
-  setHistory: React.Dispatch<React.SetStateAction<KState[]>>;
-}) {
-  return (
-    <div className="plot-wrap">
-      <svg
-        ref={plotRef}
-        className="plot"
-        viewBox="0 0 420 360"
-        onPointerMove={onDrag}
-        onPointerUp={() => (dragging.current = null)}
-        onPointerCancel={() => (dragging.current = null)}
-        aria-label="K-Means scatter plot"
-      >
-        {state.phase === "center" && (
-          <g className="assignment-lines" key={state.step} aria-hidden="true">
-            {state.points.map((p, i) => {
-              const center = state.centers[p.group];
-              return (
-                <line
-                  key={i}
-                  x1={p.x}
-                  y1={p.y}
-                  x2={center.x}
-                  y2={center.y}
-                  stroke={palette[p.group]}
-                  pathLength={1}
-                />
-              );
-            })}
-          </g>
-        )}
-        {state.points.map((p, i) => (
-          <motion.g
-            key={i}
-            className="data-point"
-            initial={false}
-            animate={{ x: p.x, y: p.y }}
-            transition={{ type: "spring", stiffness: 220, damping: 25 }}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setHistory((h) => [...h, state]);
-              dragging.current = i;
-            }}
-          >
-            <circle r="12" fill="transparent" />
-            <circle
-              r="6.8"
-              data-liquid-node={`point-${i}`}
-              fill={palette[p.group] ?? "var(--unassigned)"}
-            />
-            <text
-              y={2.5}
-              style={{ fill: heatInk[groupStops[p.group]] }}
-            >
-              {p.group >= 0 ? String.fromCharCode(97 + p.group) : ""}
-            </text>
-          </motion.g>
-        ))}
-        {state.centers.map((c, i) => (
-          <motion.g
-            key={i}
-            className="center"
-            initial={false}
-            animate={{ x: c.x, y: c.y }}
-            transition={{ duration: 0.48, ease: "easeInOut" }}
-          >
-            <circle
-              r="14"
-              fill={palette[i]}
-              data-liquid-node={`center-${i}`}
-            />
-            <text y="4" style={{ fill: heatInk[groupStops[i]] }}>
-              {String.fromCharCode(65 + i)}
-            </text>
-          </motion.g>
-        ))}
-      </svg>
-    </div>
-  );
 }
 
 function SortPlot({ state, li }: { state: SortState; li: number }) {

@@ -1,0 +1,221 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
+import { MotionConfig } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Header, useLanguage } from "../general/Chrome";
+import Rail from "../general/Rail";
+import { names } from "../general/model";
+import {
+  experiments,
+  experimentLink,
+  type Experiment,
+} from "@/lib/machine-learning/catalog";
+import { programs } from "@/lib/machine-learning/programs";
+import { useWorkbench } from "./Workbench";
+
+export default function Reader({
+  id,
+  english,
+}: {
+  id: Experiment;
+  english: boolean;
+}) {
+  const { en, i, toggle } = useLanguage(english);
+  const ix = experiments.findIndex((e) => e.id === id),
+    entry = experiments[ix];
+  const [step, setStep] = useState(0),
+    [playing, setPlaying] = useState(false),
+    [copyState, setCopyState] = useState("");
+  const seek = (n: number) => {
+    setPlaying(false);
+    setStep(n);
+  };
+  const work = useWorkbench(id, en, step, seek),
+    max = work.stages.length - 1,
+    current = work.stages[Math.min(step, max)];
+  useEffect(() => {
+    if (!playing) return;
+    if (step >= max) {
+      setPlaying(false);
+      return;
+    }
+    const clock = setTimeout(() => setStep((n) => Math.min(n + 1, max)), 1450);
+    return () => clearTimeout(clock);
+  }, [playing, step, max]);
+
+  const inputs = Object.entries(work.inputs).map(
+    ([name, value]) => name + " = " + JSON.stringify(value),
+  );
+  const lines = [...inputs, "", ...programs[id].split("\n")];
+  const active = lines.findIndex((line) =>
+    line.endsWith("# @" + current.marker),
+  );
+  const clean = lines.map((line) => line.replace(/\s+# @\w+$/, ""));
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(clean.join("\n"));
+      setCopyState("ok");
+    } catch {
+      setCopyState("manual");
+    }
+  }
+  useEffect(() => {
+    setCopyState("");
+  }, [step, work.result]);
+  const reading = "https://www.statlearning.com/";
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="academy ml-reader">
+        <Header en={en} toggle={toggle} detail directory="/machine-learning" />
+        <Rail i={i} />
+        <main className="reader-main">
+          <section id="demo" className="lesson-demo">
+            <small>
+              {names[i][0]}　/　{entry.category[i]}
+            </small>
+            <h1>{entry.name[i]}</h1>
+            <p className="ml-question">{entry.question[i]}</p>
+            <div className="ml-canvas">{work.plot}</div>
+            <p className="ml-hint">{entry.hint[i]}</p>
+            {work.control}
+            <p className="frame-note" aria-live={playing ? "off" : "polite"}>
+              {current.note}
+            </p>
+            <div className="transport">
+              <Button
+                size="custom"
+                className="next-step"
+                onClick={() => seek(step >= max ? 0 : step + 1)}
+              >
+                {step >= max
+                  ? en
+                    ? "Replay"
+                    : "再试一次"
+                  : work.stages[step + 1].action}
+                <ArrowRight size={15} />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={
+                  playing
+                    ? en
+                      ? "Pause"
+                      : "暂停"
+                    : en
+                      ? "Autoplay"
+                      : "连续播放"
+                }
+                onClick={() => {
+                  if (step >= max) setStep(0);
+                  setPlaying(!playing);
+                }}
+              >
+                {playing ? <Pause /> : <Play />}
+              </Button>
+              <Slider
+                aria-label={en ? "Scrub steps" : "拖动查看步骤"}
+                min={0}
+                max={max}
+                step={1}
+                value={[step]}
+                onValueChange={([n]) => seek(n)}
+              />
+              <output>
+                {step + 1} / {max + 1}
+              </output>
+            </div>
+          </section>
+          <section id="explanation">
+            <h2>{names[i][1]}</h2>
+            <p className="lead">{entry.explanation[i]}</p>
+          </section>
+          <section id="formula">
+            <h2>{names[i][2]}</h2>
+            <div className="equation">{entry.equation}</div>
+            <p>{entry.symbols[i]}</p>
+            <p className="ml-calculation">{work.calculation}</p>
+            <aside className="time-bound">
+              <strong>{en ? "Time complexity" : "时间复杂度"}</strong>
+              <p>{entry.complexity[i]}</p>
+            </aside>
+          </section>
+          <section id="code">
+            <div className="code-title">
+              <h2>
+                {names[i][3]} <small>Python</small>
+              </h2>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={en ? "Copy Python" : "复制 Python"}
+                onClick={copy}
+              >
+                {copyState === "ok" ? <Check /> : <Copy />}
+              </Button>
+            </div>
+            {copyState === "manual" && (
+              <p role="status">
+                {en
+                  ? "Select the code below to copy it."
+                  : "可选中下方代码复制。"}
+              </p>
+            )}
+            <pre className="listing" tabIndex={0}>
+              <code>
+                {clean.map((line, j) => (
+                  <span
+                    key={j}
+                    className={
+                      j === (active < 0 ? 0 : active) ? "active-line" : ""
+                    }
+                  >
+                    <i aria-hidden="true">{j + 1}</i>
+                    {line}
+                    {"\n"}
+                  </span>
+                ))}
+              </code>
+            </pre>
+            <p className="result">
+              <small>
+                {en
+                  ? "Python output for these inputs"
+                  : "这组输入的 Python 输出"}
+              </small>
+              <samp>{work.result}</samp>
+            </p>
+            <a className="book-source" href={reading}>
+              {en ? "Further reading" : "延伸阅读"} · James et al.,{" "}
+              <em>An Introduction to Statistical Learning</em> (Python, 2023),{" "}
+              {en ? "chapter " : "第 "}
+              {entry.chapter}
+              {en ? "" : " 章"} ↗
+            </a>
+          </section>
+          <footer className="neighbors">
+            {[ix - 1, ix + 1]
+              .filter((j) => experiments[j])
+              .map((j) => (
+                <Link key={j} href={experimentLink(experiments[j].id, en)}>
+                  <small>
+                    {j < ix
+                      ? en
+                        ? "Previous experiment"
+                        : "上一个实验"
+                      : en
+                        ? "Next experiment"
+                        : "下一个实验"}
+                  </small>
+                  {experiments[j].name[i]}
+                </Link>
+              ))}
+          </footer>
+        </main>
+      </div>
+    </MotionConfig>
+  );
+}

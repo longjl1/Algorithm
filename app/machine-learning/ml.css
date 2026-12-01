@@ -1,0 +1,206 @@
+.ml-index .index-title {
+  align-items: center;
+}
+.ml-cover {
+  width: clamp(80px, 19vw, 180px);
+}
+.ml-sketch {
+  width: 58px;
+  flex: none;
+  overflow: visible;
+}
+.ml-cover .ml-sketch {
+  width: 100%;
+}
+.ml-index .index-actions {
+  margin-bottom: clamp(40px, 8vw, 82px);
+}
+.ml-entry {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 5px;
+  border-radius: 9px;
+}
+.ml-entry strong,
+.ml-entry small {
+  display: block;
+}
+.ml-entry strong {
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 530;
+}
+.ml-entry small {
+  margin-top: 3px;
+}
+.ml-entry > span:last-child {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.ml-entry:hover,
+.ml-entry:focus-visible {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ml-sketch circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s ease-out;
+  }
+  .ml-entry:is(:hover, :focus-visible) circle {
+    transform: scale(1.3);
+  }
+}
+.ml-question {
+  font-size: clamp(17px, 2.3vw, 23px);
+  margin: 5px 0 12px;
+}
+.ml-canvas {
+  margin: 18px auto 4px;
+  width: 100%;
+  text-align: center;
+}
+.ml-plane,
+.ml-tree {
+  display: block;
+  width: min(100%, 405px);
+  height: auto;
+  margin: auto;
+}
+.ml-plane text,
+.ml-tree text {
+  font: 600 10px system-ui;
+}
+.ml-grid path {
+  stroke: var(--muted);
+  stroke-width: 0.45;
+}
+.ml-grid .axis {
+  stroke: var(--edge);
+  stroke-width: 0.8;
+}
+.ml-axis-label text {
+  fill: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 450;
+}
+.ml-segment {
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.ml-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+.ml-draggable:active {
+  cursor: grabbing;
+}
+.ml-selectable {
+  cursor: pointer;
+}
+.ml-draggable:focus-visible,
+.ml-selectable:focus-visible,
+.data-point:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.ml-tree-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ml-tree-pair .ml-plane {
+  width: 55%;
+}
+.ml-tree-pair .ml-tree {
+  width: 45%;
+  text-anchor: middle;
+}
+.ml-tree .ml-branch,
+.ml-tree .ml-condition {
+  fill: var(--foreground);
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.ml-canvas .plot-wrap {
+  max-width: 355px;
+  margin: auto;
+}
+.ml-canvas .plot {
+  max-height: 267px;
+  background: transparent;
+}
+.ml-hint {
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin: 8px auto;
+}
+.ml-dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 315px;
+  margin: 12px auto;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.ml-dial > span:first-child,
+.ml-dial output {
+  white-space: nowrap;
+}
+.ml-dial [data-slot="slider"] {
+  width: 100px;
+  min-height: 30px;
+}
+.ml-dial output {
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+.ml-reader .frame-note {
+  min-height: 2em;
+}
+.ml-reader .transport .next-step {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ml-reader .equation {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ml-calculation {
+  font-variant-numeric: tabular-nums;
+  color: var(--selected-edge);
+  overflow-wrap: anywhere;
+}
+.ml-reader .ml-canvas svg:focus {
+  scroll-margin: 80px;
+}
+@media (max-width: 650px) {
+  .ml-tree-pair {
+    flex-direction: column;
+  }
+  .ml-tree-pair .ml-plane {
+    width: 100%;
+  }
+  .ml-tree-pair .ml-tree {
+    width: 75%;
+    max-height: 150px;
+  }
+  .ml-reader .course-header div {
+    gap: 6px;
+  }
+  .ml-reader .course-header {
+    gap: 6px;
+  }
+  .ml-reader .studio-word,
+  .ml-reader .studio-sweep {
+    gap: 6px;
+  }
+  .ml-sketch {
+    width: 49px;
+  }
+}

@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms experiments use interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The home page also links to K-Means, XOR and a reinforcement learning experiment.
+A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms experiments use interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The Machine Learning lab opens with KNN and includes linear regression, logistic regression, CART, K-Means and PCA. Each experiment connects an interactive diagram to its explanation, formula, time complexity and runnable Python. [Explore Machine Learning](https://algorithm-mauve.vercel.app/machine-learning?lang=en)
 
 [![Algorithm Studios homepage with animated icons for General Algorithm, Machine Learning, Deep Learning and Reinforcement Learning](docs/images/homepage.png)](https://algorithm-mauve.vercel.app/?lang=en)
 
