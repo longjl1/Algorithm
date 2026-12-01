@@ -32,7 +32,7 @@ export function Header({
       </Link>
       <div>
         {detail && (
-          <Link href={"/general" + q}>{en ? "Index" : "课程目录"}</Link>
+          <Link href={"/general" + q}>{en ? "Chapter index" : "章节目录"}</Link>
         )}
         <button
           onClick={toggle}

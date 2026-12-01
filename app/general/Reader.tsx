@@ -255,7 +255,9 @@ export default function Reader({
             lessons[n] ? (
               <Link key={k} href={url(lessons[n].slug)}>
                 <small>
-                  {k ? (en ? "Next" : "下一课") : en ? "Previous" : "上一课"}
+                  {k
+                    ? (en ? "Next experiment" : "下一个实验")
+                    : (en ? "Previous experiment" : "上一个实验")}
                 </small>
                 {lessons[n].title[i]} {k ? "→" : ""}
               </Link>

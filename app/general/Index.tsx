@@ -25,7 +25,7 @@ export default function Index({ english }: { english: boolean }) {
       <main className="index-main">
         <div className="index-title">
           <div>
-            <small>{en ? "COURSE INDEX" : "课程目录"}</small>
+            <small>{en ? "CHAPTER INDEX" : "章节目录"}</small>
             <h1>{en ? "General Algorithms" : "通用算法"}</h1>
             <p>{en ? "35 chapters · 135 sections" : "35 章 · 135 节"}</p>
           </div>
@@ -41,7 +41,7 @@ export default function Index({ english }: { english: boolean }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label={en ? "Search courses" : "搜索课程"}
+              aria-label={en ? "Search by algorithm or section number" : "按算法名称或节号搜索"}
               placeholder={en ? "Name or section number" : "算法名或节号"}
             />
           </label>

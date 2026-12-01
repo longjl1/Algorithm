@@ -119,7 +119,7 @@ export default function Rail({ i }: { i: number }) {
   return (
     <nav
       className="section-rail"
-      aria-label={i ? "Lesson sections" : "本课段落"}
+      aria-label={i ? "Experiment sections" : "实验段落导航"}
     >
       {sectionIds.map((id, n) => (
         <a

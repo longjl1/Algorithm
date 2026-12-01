@@ -1,6 +1,6 @@
 # { Algorithm Studios }
 
-A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms course teaches with interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The home page also links to K-Means, XOR and a reinforcement learning experiment.
+A bilingual, interactive algorithm laboratory built with Next.js, React, Motion and shadcn/ui components. The General Algorithms experiments use interactive diagrams, worked examples and runnable Python programs. Section numbers link 135 topics to related reading in the fourth edition of *Introduction to Algorithms*. The home page also links to K-Means, XOR and a reinforcement learning experiment.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open `/general` to browse the course. Try `/general/2.1?lang=en#demo` for insertion sort. The same lesson supports `#explanation`, `#formula` and `#code`.
+Open `/general` to browse the chapter index. Try `/general/2.1?lang=en#demo` for insertion sort. The same experiment supports `#explanation`, `#formula` and `#code`.
 
 ## Build and verify
 
@@ -20,9 +20,9 @@ npm run build
 npm start
 ```
 
-Development and production builds first run `python3 scripts/compile_courses.py`. It checks all section numbers, executes each standalone Python example, captures its output and checks every animation frame against a second execution. Python runs at build time. The browser replays the resulting steps and never executes student code.
+Development and production builds first run `python3 scripts/compile_courses.py`. It checks all section numbers, executes each standalone Python example, captures its output and checks every animation frame against a second execution. Python runs at build time. The browser replays the resulting steps and never executes user-supplied code.
 
-The bilingual lessons in `curriculum/*.lab` each contain a section identifier, titles, explanation, formula, symbol definitions and a Python program. After changing a lesson while the dev server is running, run the compiler again to regenerate the local traces.
+The bilingual experiments in `curriculum/*.lab` each contain a section identifier, titles, explanation, formula, symbol definitions and a Python program. After changing an experiment while the dev server is running, run the compiler again to regenerate the local traces.
 
 ## Publish the website
 
