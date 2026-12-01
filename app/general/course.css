@@ -216,59 +216,97 @@
   line-height: 1.6;
 }
 .section-rail {
+  --rail-step: 26px;
+  --rail-hit: 26px;
+  --rail-first: calc(2 * var(--rail-hit) - 1.5 * var(--rail-step));
   position: fixed;
   left: max(10px, calc(50% - 515px));
-  top: calc(50vh - 88px);
-  width: 104px;
+  top: 50%;
+  transform: translateY(-50%);
   z-index: 5;
+  color: #171717;
+}
+.section-rail a {
+  --stop-center: calc(
+    var(--rail-first) + var(--stop) * (var(--rail-step) - var(--rail-hit))
+  );
+  position: relative;
+  display: block;
+  height: var(--rail-hit);
+  width: 52px;
+  font-size: 10px;
+  white-space: nowrap;
 }
 .section-rail a::before,
-.section-rail .rail-drop {
-  content: "";
+.section-rail .rail-drop,
+.rail-splash i {
   position: absolute;
   pointer-events: none;
   border-radius: 50%;
+  background: #111;
 }
 .section-rail a::before {
-  width: 4px;
-  height: 6px;
-  left: 7px;
-  top: 19px;
-  background: #c6becb;
+  content: "";
+  width: 3px;
+  height: 4px;
+  left: 8.5px;
+  top: calc(var(--stop-center) - 2px);
+  opacity: 0.38;
 }
 .section-rail .rail-drop {
-  width: 8px;
-  height: 12px;
-  left: 5px;
-  top: 16px;
-  background: #873f90;
+  width: 7px;
+  height: 10px;
+  left: 6.5px;
+  top: calc(var(--rail-first) - 5px);
 }
-.section-rail a {
-  position: relative;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  padding-left: 20px;
-  width: 44px;
-  font-size: 11px;
-  color: #6b586f;
-  white-space: nowrap;
+.rail-splash {
+  position: absolute;
+  pointer-events: none;
+  top: var(--rail-first);
+  left: 10px;
 }
-.section-rail a span {
+.rail-splash i {
+  width: 2px;
+  height: 2px;
+  left: -1px;
+  top: -1px;
   opacity: 0;
 }
-.section-rail a[aria-current] span,
-.section-rail a:focus-visible span {
+.rail-splash i:nth-child(even) {
+  width: 1.5px;
+  height: 1.5px;
+}
+.section-rail .rail-caption {
+  position: absolute;
+  left: 18px;
+  top: var(--stop-center);
+  transform: translateY(-50%);
+  opacity: 0;
+}
+.section-rail a[aria-current] .rail-caption,
+.section-rail a:focus-visible .rail-caption {
   opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
-  .section-rail a:hover span {
+  .section-rail a:hover .rail-caption {
     opacity: 1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .section-rail a span {
+  .section-rail .rail-caption {
     transition: opacity 150ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-splash {
+    display: none;
+  }
+}
+/* Bring the visible stops together inside four separate touch targets. */
+@media (pointer: coarse) {
+  .section-rail {
+    --rail-step: 34px;
+    --rail-hit: 44px;
   }
 }
 .figure {
@@ -491,12 +529,6 @@
     margin-left: max(72px, calc(50% - 390px));
     padding-left: 24px;
   }
-  .section-rail {
-    width: 65px;
-  }
-  .section-rail a span {
-    font-size: 10px;
-  }
 }
 @media (max-width: 650px) {
   .course-header {
@@ -527,17 +559,14 @@
     margin-left: 55px;
   }
   .section-rail {
-    left: 4px;
-    width: 49px;
+    left: 3px;
   }
   .section-rail a {
-    padding: 0;
-    align-items: flex-end;
+    width: 49px;
     font-size: 9px;
   }
-  .section-rail a span {
-    background: #fdfcfb;
-    padding: 1px;
+  .section-rail .rail-caption {
+    left: 16px;
   }
   .reader-main > section {
     padding: 26px 0 40px;
