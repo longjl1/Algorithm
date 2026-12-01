@@ -2,6 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { appendix } from "./model";
+
+function StudioWordmark() {
+  return <><b>{"{ • }"}</b> Algorithm Studios</>;
+}
+
 export function useLanguage(initial: boolean) {
   const [en, setEn] = useState(initial);
   useEffect(() => {
@@ -28,7 +33,10 @@ export function Header({
   return (
     <header className="course-header">
       <Link href={"/" + q} className="studio-word">
-        <b>{"{ • }"}</b> Algorithm Studios
+        <StudioWordmark />
+        <span className="studio-sweep" aria-hidden="true">
+          <StudioWordmark />
+        </span>
       </Link>
       <div>
         {detail && (

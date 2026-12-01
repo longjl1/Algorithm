@@ -39,10 +39,14 @@
   background: transparent;
   padding: 8px 0;
 }
-.studio-word {
+.studio-word,
+.studio-sweep {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+.studio-word {
+  position: relative;
   font-size: 15px;
   font-weight: 650;
   letter-spacing: -0.04em;
@@ -52,6 +56,41 @@
   letter-spacing: -4px;
   color: #773279;
   padding-right: 4px;
+}
+.studio-sweep {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  background: linear-gradient(90deg, #51238c, #943687 40%, #ad3f57 72%, #a04e18);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  clip-path: inset(0 100% 0 0);
+}
+.studio-sweep b {
+  color: inherit;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  @media (forced-colors: none) {
+    .studio-sweep {
+      display: inline-flex;
+    }
+  }
+}
+.studio-word:focus-visible .studio-sweep {
+  clip-path: inset(0);
+}
+@media (hover: hover) {
+  .studio-word:hover .studio-sweep {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-sweep {
+    transition: clip-path 460ms cubic-bezier(0.22, 0.68, 0.22, 1);
+  }
 }
 .index-main {
   max-width: 1080px;
@@ -183,7 +222,7 @@
 }
 .chapter a:hover,
 .neighbors a:hover,
-.course-header a:hover,
+.course-header a:not(.studio-word):hover,
 .book-source:hover {
   text-decoration: underline;
 }
