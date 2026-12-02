@@ -1,0 +1,570 @@
+[
+  {
+    "id": "perceptron",
+    "name": [
+      "感知机",
+      "Perceptron"
+    ],
+    "category": [
+      "训练基础",
+      "Training foundations"
+    ],
+    "question": [
+      "一次错误会把分界线推向哪里？",
+      "Where does one mistake move the boundary?"
+    ],
+    "explanation": [
+      "沿横轴依次读带标签的点。预测错误时，按真实类别修正权重和偏置；正确的样本让直线留在原位。",
+      "Read labeled points along the horizontal axis. A mistake updates the weight and bias in the direction of the true class. Correct classifications leave the separator in place."
+    ],
+    "equation": "(w,b)\\gets(w+\\eta yx,b+\\eta y)",
+    "symbols": [
+      "当有符号间隔小于等于零时更新。",
+      "Update when the signed margin is nonpositive."
+    ],
+    "complexity": [
+      "一次遍历 n 个 d 维样本 \\(O(nd)\\)。",
+      "One pass over n samples with d features costs \\(O(nd)\\)."
+    ],
+    "hint": [
+      "改变初始偏置，对照发生更新的样本。",
+      "Change the initial bias to see which samples trigger updates."
+    ],
+    "options": [
+      [
+        "−2",
+        "−2"
+      ],
+      [
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "2"
+      ]
+    ],
+    "reading": "D2L 4.1",
+    "sourceUrl": "https://d2l.ai/chapter_multilayer-perceptrons/mlp.html"
+  },
+  {
+    "id": "activation",
+    "name": [
+      "激活函数",
+      "Activation functions"
+    ],
+    "category": [
+      "训练基础",
+      "Training foundations"
+    ],
+    "question": [
+      "同一输入经过不同激活函数会怎样？",
+      "What do different activations do to the same input?"
+    ],
+    "explanation": [
+      "逐个扫描输入值。ReLU 截去负半轴，sigmoid 把输出压到零和一之间，tanh 则保留正负号。当前点的局部斜率决定小扰动传递多少。",
+      "Sweep across the inputs. ReLU clips negatives, sigmoid compresses into the unit interval, and tanh preserves the sign. The local slope sets the response to small perturbations."
+    ],
+    "equation": "a=f(z),\\qquad \\Delta a\\approx f'(z)\\Delta z",
+    "symbols": [
+      "ReLU 在零点取常用的零次梯度。",
+      "At zero we use the common zero subgradient for ReLU."
+    ],
+    "complexity": [
+      "逐元素处理 n 个输入 \\(O(n)\\)。",
+      "Elementwise evaluation takes \\(O(n)\\) for n inputs."
+    ],
+    "hint": [
+      "选择激活函数，沿曲线读取斜率。",
+      "Choose an activation and inspect its slope."
+    ],
+    "options": [
+      [
+        "ReLU",
+        "ReLU"
+      ],
+      [
+        "Sigmoid",
+        "Sigmoid"
+      ],
+      [
+        "Tanh",
+        "Tanh"
+      ]
+    ],
+    "reading": "D2L 4.1",
+    "sourceUrl": "https://d2l.ai/chapter_multilayer-perceptrons/mlp.html"
+  },
+  {
+    "id": "xor",
+    "name": [
+      "XOR 多层感知机",
+      "XOR multilayer perceptron"
+    ],
+    "category": [
+      "训练基础",
+      "Training foundations"
+    ],
+    "question": [
+      "两个隐藏单元怎样学会异或？",
+      "How can two hidden units learn XOR?"
+    ],
+    "explanation": [
+      "两个输入相异时目标为一。查看同一个输入穿过两层 sigmoid 的输出；每轮训练同时使用四组真值，让隐藏单元学到可组合的非线性特征。",
+      "XOR is one for unequal inputs. Follow one input through two sigmoid layers. Each training epoch visits all four examples so the hidden units can learn features that combine nonlinearly."
+    ],
+    "equation": "h=\\sigma(Wx+b),\\qquad \\hat y=\\sigma(v^\\mathsf{T}h+c)",
+    "symbols": [
+      "网络为 2–2–1；边表示独立权重，节点显示激活值。",
+      "The network is 2–2–1. Edges carry independent weights and nodes show activations."
+    ],
+    "complexity": [
+      "E 轮、n 个样本、P 个参数的稠密训练 \\(O(EnP)\\)。",
+      "Dense training for E epochs, n samples and P weights takes \\(O(EnP)\\)."
+    ],
+    "hint": [
+      "选择输入对，比较训练前后的输出。",
+      "Choose an input pair and compare the output across training."
+    ],
+    "options": [
+      [
+        "00",
+        "00"
+      ],
+      [
+        "01",
+        "01"
+      ],
+      [
+        "10",
+        "10"
+      ],
+      [
+        "11",
+        "11"
+      ]
+    ],
+    "reading": "D2L 4.1",
+    "sourceUrl": "https://d2l.ai/chapter_multilayer-perceptrons/mlp.html"
+  },
+  {
+    "id": "backprop",
+    "name": [
+      "反向传播",
+      "Backpropagation"
+    ],
+    "category": [
+      "训练基础",
+      "Training foundations"
+    ],
+    "question": [
+      "损失的变化怎样传回到权重？",
+      "How does a loss signal reach a weight?"
+    ],
+    "explanation": [
+      "前向先计算带权乘积、预测误差和平方损失；反向沿相同计算图逐段乘局部导数。改变输入可以放大或缩小最终的权重梯度。",
+      "The forward pass computes a weighted product, an error and its squared loss. The reverse pass multiplies local derivatives along the same graph. Changing the input scales the weight gradient."
+    ],
+    "equation": "\\frac{\\partial L}{\\partial w}=(wx-y)x",
+    "symbols": [
+      "这里 L 为半平方误差，目标 y=1。",
+      "L is half squared error and the target y is one."
+    ],
+    "complexity": [
+      "一次正反向遍历 \\(O(V+E)\\) 个计算节点和边。",
+      "A forward and backward traversal costs \\(O(V+E)\\) for the computation graph."
+    ],
+    "hint": [
+      "改变输入 x，查看每段局部梯度。",
+      "Choose x and follow the local gradients."
+    ],
+    "options": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3"
+      ]
+    ],
+    "reading": "D2L 4.3",
+    "sourceUrl": "https://d2l.ai/chapter_multilayer-perceptrons/backprop.html"
+  },
+  {
+    "id": "gradient-descent",
+    "name": [
+      "批量与随机梯度下降",
+      "Batch and stochastic gradient descent"
+    ],
+    "category": [
+      "优化",
+      "Optimization"
+    ],
+    "question": [
+      "为什么单样本更新会来回摆动？",
+      "Why do single-sample updates zigzag?"
+    ],
+    "explanation": [
+      "在三个目标值上拟合一个常数。全批量更新使用所有误差的均值；随机更新从同一组样本中抽一个。图上记录两者在同一损失曲面走过的位置。",
+      "Fit one constant to three targets. A batch update averages all errors; a stochastic update draws one observation from the same set. Both paths are shown on the same loss surface."
+    ],
+    "equation": "w\\gets w-\\eta\\frac1{|B|}\\sum_{i\\in B}(w-y_i)",
+    "symbols": [
+      "B 是本轮使用的样本集合。",
+      "B is the set of samples used in an update."
+    ],
+    "complexity": [
+      "每步全批量 \\(O(n)\\)，单样本 \\(O(1)\\)。",
+      "A full step costs \\(O(n)\\); a single-sample step costs \\(O(1)\\)."
+    ],
+    "hint": [
+      "改变步长，比较两条轨迹。",
+      "Change the learning rate to compare the two trajectories."
+    ],
+    "options": [
+      [
+        "0.15",
+        "0.15"
+      ],
+      [
+        "0.35",
+        "0.35"
+      ],
+      [
+        "0.65",
+        "0.65"
+      ]
+    ],
+    "reading": "D2L 9.2",
+    "sourceUrl": "https://d2l.ai/chapter_optimization/sgd.html"
+  },
+  {
+    "id": "momentum",
+    "name": [
+      "动量优化",
+      "Momentum"
+    ],
+    "category": [
+      "优化",
+      "Optimization"
+    ],
+    "question": [
+      "上一步的速度会把参数带到哪里？",
+      "How does accumulated velocity change the next step?"
+    ],
+    "explanation": [
+      "让参数沿抛物线下降。动量把过去的速度乘一个保留系数，再加上当前梯度。较大的惯性可能令参数越过最低点。",
+      "Move a parameter down a parabola. Momentum retains a fraction of the previous velocity and adds the current gradient. Sufficient inertia can carry the parameter past the minimum."
+    ],
+    "equation": "v_t=\\beta v_{t-1}+w_t,\\quad w_{t+1}=w_t-\\eta v_t",
+    "symbols": [
+      "损失为 w²/2，因此梯度恰好等于 w。",
+      "The loss is half the squared weight, so its gradient equals w."
+    ],
+    "complexity": [
+      "每步更新 d 个参数 \\(O(d)\\)。",
+      "Updating d parameters costs \\(O(d)\\) per step."
+    ],
+    "hint": [
+      "改变动量，观察过冲和回摆。",
+      "Adjust momentum to see overshooting and reversals."
+    ],
+    "options": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "0.9",
+        "0.9"
+      ]
+    ],
+    "reading": "D2L 9.4",
+    "sourceUrl": "https://d2l.ai/chapter_optimization/momentum.html"
+  },
+  {
+    "id": "convolution",
+    "name": [
+      "二维卷积",
+      "2D convolution"
+    ],
+    "category": [
+      "图像与序列",
+      "Images & sequences"
+    ],
+    "question": [
+      "哪一扇窗口看见了边缘？",
+      "Which window detects an edge?"
+    ],
+    "explanation": [
+      "在输入格涂色，比较窗口左列和右列的亮度。卷积核在四个位置共用同一组权重，均匀区域的响应为零。这里采用神经网络常用的互相关约定。",
+      "Paint input pixels and compare the left and right columns of each window. All four positions share the same weights. Uniform patches give zero response. This uses the cross-correlation convention of neural networks."
+    ],
+    "equation": "Y_{ij}=\\sum_{u,v}X_{i+u,j+v}K_{uv}",
+    "symbols": [
+      "核的两行都是 [−1, 1]，步幅为 1。",
+      "Both rows of the kernel are [−1, 1], with stride one."
+    ],
+    "complexity": [
+      "每个输出位置做 k² 次乘加，总计 \\(O(HWk^2)\\)。",
+      "For H by W output positions and a k by k kernel, time is \\(O(HWk^2)\\)."
+    ],
+    "hint": [
+      "点击输入格绘图，拖动窗口或用方向键切换输出位置。",
+      "Paint the input cells and drag the window or use the arrow keys."
+    ],
+    "options": [
+      [
+        "竖边",
+        "Vertical edge"
+      ],
+      [
+        "横边",
+        "Horizontal edge"
+      ],
+      [
+        "单点",
+        "Single pixel"
+      ]
+    ],
+    "reading": "D2L 6.2",
+    "sourceUrl": "https://d2l.ai/chapter_convolutional-neural-networks/conv-layer.html"
+  },
+  {
+    "id": "pooling",
+    "name": [
+      "池化",
+      "Pooling"
+    ],
+    "category": [
+      "图像与序列",
+      "Images & sequences"
+    ],
+    "question": [
+      "一个小窗口能保留哪些信息？",
+      "What survives inside a pooling window?"
+    ],
+    "explanation": [
+      "用同一窗口扫描矩阵。最大池化保留局部最强响应，平均池化记录整体亮度。空间分辨率随窗口聚合而降低。",
+      "Scan a matrix with the same window. Max pooling preserves the largest local response; average pooling records local brightness. Pooling summarizes spatial detail."
+    ],
+    "equation": "Y_{ij}=\\max_{(u,v)\\in W_{ij}}X_{uv}\\quad\\text{or}\\quad \\frac{1}{|W_{ij}|}\\sum_{W_{ij}}X_{uv}",
+    "symbols": [
+      "本例用 2×2 窗口，步幅 2。",
+      "The window and stride are both two."
+    ],
+    "complexity": [
+      "每个不重叠输入格访问一次 \\(O(HW)\\)。",
+      "Each input pixel is visited once with disjoint windows: \\(O(HW)\\)."
+    ],
+    "hint": [
+      "切换聚合方式，对照同一区域的输出。",
+      "Switch pooling methods for the same region."
+    ],
+    "options": [
+      [
+        "最大值",
+        "Maximum"
+      ],
+      [
+        "平均值",
+        "Mean"
+      ]
+    ],
+    "reading": "D2L 6.5",
+    "sourceUrl": "https://d2l.ai/chapter_convolutional-neural-networks/pooling.html"
+  },
+  {
+    "id": "residual",
+    "name": [
+      "残差连接",
+      "Residual connections"
+    ],
+    "category": [
+      "图像与序列",
+      "Images & sequences"
+    ],
+    "question": [
+      "输入能沿捷径穿过一层吗？",
+      "Can an input pass through a shortcut?"
+    ],
+    "explanation": [
+      "比较两层同形状的标量变换。有捷径时每层输出等于输入加上残差分支；梯度也会沿两条路径相加。",
+      "Compare two scalar blocks. With a shortcut each output adds the input to the residual branch, and the two gradient paths add as well."
+    ],
+    "equation": "y=x+F(x),\\qquad \\frac{dy}{dx}=1+F'(x)",
+    "symbols": [
+      "本例取 F(x)=0.2x。",
+      "Here the residual branch is F(x)=0.2x."
+    ],
+    "complexity": [
+      "每块做 d 维逐元素加法需 \\(O(d)\\)。",
+      "A d-dimensional elementwise addition takes \\(O(d)\\) per block."
+    ],
+    "hint": [
+      "开关捷径，对照相同参数的两层。",
+      "Toggle the shortcut while keeping both blocks identical."
+    ],
+    "options": [
+      [
+        "有捷径",
+        "Shortcut on"
+      ],
+      [
+        "无捷径",
+        "Shortcut off"
+      ]
+    ],
+    "reading": "D2L 7.4",
+    "sourceUrl": "https://d2l.ai/chapter_convolutional-modern/resnet.html"
+  },
+  {
+    "id": "rnn",
+    "name": [
+      "循环神经网络",
+      "Recurrent neural network"
+    ],
+    "category": [
+      "图像与序列",
+      "Images & sequences"
+    ],
+    "question": [
+      "同样的符号换个顺序，记忆还一样吗？",
+      "Does reordering the same symbols change memory?"
+    ],
+    "explanation": [
+      "每次读一个符号，把上一步状态与当前输入一起压入新的隐藏状态。序列顺序会影响最后的记忆。",
+      "Read one symbol at a time. The new hidden state combines the previous state with the current input. Reordering the sequence changes the final memory."
+    ],
+    "equation": "h_t=\\tanh(0.6h_{t-1}+x_t)",
+    "symbols": [
+      "两个符号分别编码为 +1 和 −1。",
+      "The two symbols encode +1 and −1."
+    ],
+    "complexity": [
+      "标量例子处理长度 T 的序列用时 \\(O(T)\\)。",
+      "This scalar recurrence takes \\(O(T)\\) for a length-T sequence."
+    ],
+    "hint": [
+      "改变符号顺序，逐个读取。",
+      "Choose a sequence and read it one symbol at a time."
+    ],
+    "options": [
+      [
+        "AAB",
+        "AAB"
+      ],
+      [
+        "ABA",
+        "ABA"
+      ],
+      [
+        "BAA",
+        "BAA"
+      ]
+    ],
+    "reading": "D2L 8.4",
+    "sourceUrl": "https://d2l.ai/chapter_recurrent-neural-networks/rnn.html"
+  },
+  {
+    "id": "self-attention",
+    "name": [
+      "自注意力",
+      "Self-attention"
+    ],
+    "category": [
+      "注意力",
+      "Attention"
+    ],
+    "question": [
+      "一个词从其他位置读取多少信息？",
+      "How much information does a token read from each position?"
+    ],
+    "explanation": [
+      "用三个词的二维向量兼作查询、键和值。比较点积后缩放，按行做 softmax，再用权重混合值向量。选择不同的词会取出不同的一行。",
+      "Use each token's two-dimensional embedding as query, key and value. Scale the dot products, normalize each row with softmax and mix the value vectors. Selecting a token selects a different row."
+    ],
+    "equation": "A=\\operatorname{softmax}_{\\rm row}(QK^\\mathsf{T}/\\sqrt{d}),\\qquad Z=AV",
+    "symbols": [
+      "矩阵的行是查询词，列是被读取的词。",
+      "Rows are queries and columns are tokens being read."
+    ],
+    "complexity": [
+      "n 个 d 维词向量的稠密注意力 \\(O(n^2d)\\)。",
+      "Dense attention for n d-dimensional tokens takes \\(O(n^2d)\\)."
+    ],
+    "hint": [
+      "点选查询词，观察其权重行与输出。",
+      "Select a query token to inspect its weights and output."
+    ],
+    "options": [
+      [
+        "rain",
+        "rain"
+      ],
+      [
+        "on",
+        "on"
+      ],
+      [
+        "glass",
+        "glass"
+      ]
+    ],
+    "reading": "D2L 10.3",
+    "sourceUrl": "https://d2l.ai/chapter_attention/multihead-attention.html"
+  },
+  {
+    "id": "causal-attention",
+    "name": [
+      "因果掩码注意力",
+      "Causal masked attention"
+    ],
+    "category": [
+      "注意力",
+      "Attention"
+    ],
+    "question": [
+      "预测下一个词时能看到未来吗？",
+      "Can a next-token predictor see the future?"
+    ],
+    "explanation": [
+      "将未来位置的分数置为负无穷再归一化。被遮住的权重恰好为零，当前行的其余权重重新分配。输入向量始终相同。",
+      "Mask future scores with negative infinity before normalizing. Hidden weights become exactly zero and the remaining positions share the row's probability mass. The embeddings stay fixed."
+    ],
+    "equation": "a_{ij}=\\frac{\\exp(s_{ij})\\mathbf1[j\\le i]}{\\sum_{k\\le i}\\exp(s_{ik})}",
+    "symbols": [
+      "行从上到下对应时间，打开掩码后右上三角为零。",
+      "Rows advance in time. With masking, the upper triangle is zero."
+    ],
+    "complexity": [
+      "稠密实现 \\(O(n^2d)\\)。",
+      "The dense implementation takes \\(O(n^2d)\\)."
+    ],
+    "hint": [
+      "开关因果掩码，比较同一行。",
+      "Toggle the causal mask and compare the same row."
+    ],
+    "options": [
+      [
+        "开启掩码",
+        "Masked"
+      ],
+      [
+        "关闭掩码",
+        "Unmasked"
+      ]
+    ],
+    "reading": "D2L 10.2",
+    "sourceUrl": "https://d2l.ai/chapter_attention/attention-scoring.html"
+  }
+]

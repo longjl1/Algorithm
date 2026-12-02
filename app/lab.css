@@ -205,12 +205,12 @@
   font-size: 12px;
   white-space: nowrap;
 }
-.masthead-action span {
+.masthead-action svg {
   display: inline-block;
   margin-left: 12px;
   transition: transform 180ms ease;
 }
-.masthead-action:hover span {
+.masthead-action:hover svg {
   transform: translateY(4px);
 }
 
@@ -1044,3 +1044,5 @@
 
 .sort-ball[data-raised="insert"] { transform: translateY(-27px); }
 .sort-ball[data-raised="compare"] { transform: translateY(-15px); }
+
+.book-source svg, .sources a svg, .neighbors svg, .masthead-action svg { vertical-align: -.13em; display: inline-block; }

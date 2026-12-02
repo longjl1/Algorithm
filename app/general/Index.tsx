@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -34,7 +35,7 @@ export default function Index({ english }: { english: boolean }) {
         </div>
         <div className="index-actions">
           <Link className="start-link" href={href("2.1")}>
-            {en ? "Try insertion sort" : "从插入排序开始"}　↗
+            {en ? "Try insertion sort" : "从插入排序开始"} <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
           <label className="course-search">
             <Search size={16} />
@@ -85,7 +86,7 @@ export default function Index({ english }: { english: boolean }) {
                               §{l.slug.split("-")[0]}
                               {l.advanced ? " ★" : ""}
                             </small>
-                            {l.title[i]} <span>↗</span>
+                            {l.title[i]} <ArrowUpRight size={15} aria-hidden="true" />
                           </Link>
                         ))}
                       </div>

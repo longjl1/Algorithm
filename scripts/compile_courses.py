@@ -102,3 +102,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    from compile_ai import main as compile_ai
+    compile_ai()

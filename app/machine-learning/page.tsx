@@ -1,8 +1,13 @@
-import Index from "./Index";
+import Index from "../ai/Index";
 export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ lang?: string }>;
 }) {
-  return <Index english={(await searchParams).lang === "en"} />;
+  return (
+    <Index
+      moduleId="machine-learning"
+      english={(await searchParams).lang === "en"}
+    />
+  );
 }

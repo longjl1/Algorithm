@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { algorithmBook as book } from "@/lib/algorithm-book";
 
 export default function AlgorithmBookCitation({
@@ -12,7 +13,7 @@ export default function AlgorithmBookCitation({
         {book.publisher}, {book.year}.
       </p>
       <a href={book.url}>
-        {english ? "Publisher’s book page" : "出版社书目页"} ↗
+        {english ? "Publisher’s book page" : "出版社书目页"} <ArrowUpRight size={14} aria-hidden="true" />
       </a>
     </div>
   );

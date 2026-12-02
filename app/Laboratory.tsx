@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight, ArrowDown } from "lucide-react";
 import LiquidDemo, { type Transfer } from "@/components/LiquidDemo";
 import AppearanceRail from "@/components/AppearanceRail";
 import AlgorithmBookCitation from "@/components/AlgorithmBookCitation";
@@ -577,21 +578,8 @@ export default function Laboratory({
   };
 
   const choose = (id: Experiment) => {
-    if (id === "sort" || id === "kmeans") {
-      window.location.assign((id === "sort" ? "/general" : "/machine-learning") + "?lang=" + lang);
-      return;
-    }
-    setActive(id);
-    setDockActive(id);
-    setPlaying(false);
-    window.requestAnimationFrame(() =>
-      document.getElementById("workspace")?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-        block: "start",
-      }),
-    );
+    const directory = { sort: "/general", kmeans: "/machine-learning", xor: "/deep-learning", bandit: "/reinforcement-learning" };
+    window.location.assign(directory[id]+"?lang="+lang);
   };
 
   const goHome = () => {
@@ -703,7 +691,7 @@ export default function Laboratory({
             onClick={beginKMeans}
           >
             {lang === "zh" ? "下一步：运行 K-Means" : "Next: run K-Means"}{" "}
-            <span>↓</span>
+            <ArrowDown size={15} aria-hidden="true" />
           </Button>
         </section>
 
@@ -943,7 +931,7 @@ export default function Laboratory({
                   rel="noreferrer"
                 >
                   <span>{info[id].name[li]}</span>
-                  {info[id].source[li]} ↗
+                  {info[id].source[li]} <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               ))}
             </CollapsibleContent>

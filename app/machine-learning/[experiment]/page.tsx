@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import {lesson} from "../../ai/Lesson";
 import { experiments } from "@/lib/machine-learning/catalog";
 import Reader from "../Reader";
 export default async function Page({
@@ -10,7 +10,7 @@ export default async function Page({
 }) {
   const { experiment } = await params;
   const entry = experiments.find((item) => item.id === experiment);
-  if (!entry) notFound();
+  if (!entry) return lesson("machine-learning",experiment,(await searchParams).lang==="en");
   return (
     <Reader
       key={entry.id}

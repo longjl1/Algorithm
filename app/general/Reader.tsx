@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight } from "lucide-react";
 import { Formula, MathText } from "@/components/Formula";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -264,7 +265,7 @@ export default function Reader({
             <samp>{course.frames[max].values.join(" ")}</samp>
           </p>
           <a className="book-source" href={algorithmBook.url}>
-            {sectionReading(num, en)} ↗
+            {sectionReading(num, en)} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </section>
         <footer className="neighbors">
@@ -280,7 +281,7 @@ export default function Reader({
                       ? "Previous experiment"
                       : "上一个实验"}
                 </small>
-                {lessons[n].title[i]} {k ? "→" : ""}
+                {lessons[n].title[i]} {k ? <ArrowRight size={14} aria-hidden="true" /> : null}
               </Link>
             ) : (
               <span key={k} />

@@ -1,0 +1,558 @@
+[
+  {
+    "id": "epsilon-greedy",
+    "name": [
+      "ε-greedy 多臂选择",
+      "Epsilon-greedy bandit"
+    ],
+    "category": [
+      "探索与利用",
+      "Explore or exploit"
+    ],
+    "question": [
+      "要继续选最好的，还是试试另一个？",
+      "Should we exploit or try another arm?"
+    ],
+    "explanation": [
+      "三台机器有不同的成功概率。通常选择当前均值最大的机器，偶尔随机探索。每次只根据所选机器的实际奖励更新其均值。",
+      "Three arms have different success rates. Usually pick the arm with the highest sample mean; occasionally explore uniformly. Only the chosen arm's reward updates its estimate."
+    ],
+    "equation": "Q_{n+1}=Q_n+\\frac{R-Q_n}{n+1}",
+    "symbols": [
+      "ε 是探索概率，柱长表示各机器的经验均值。",
+      "Epsilon controls exploration. Bars show empirical reward means."
+    ],
+    "complexity": [
+      "k 个动作中寻找最大估值耗时 \\(O(k)\\)。",
+      "A greedy scan over k actions takes \\(O(k)\\)."
+    ],
+    "hint": [
+      "改变探索概率并重放同一随机种子。",
+      "Vary exploration using a repeatable random seed."
+    ],
+    "options": [
+      [
+        "0.1",
+        "0.1"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "1.0",
+        "1.0"
+      ]
+    ],
+    "reading": "SB 2.3"
+  },
+  {
+    "id": "ucb",
+    "name": [
+      "置信上界 UCB",
+      "Upper confidence bound"
+    ],
+    "category": [
+      "探索与利用",
+      "Explore or exploit"
+    ],
+    "question": [
+      "为什么暂时落后的机器又被选中？",
+      "Why revisit an arm with a lower mean?"
+    ],
+    "explanation": [
+      "每台机器先试一次。此后在经验均值上加一个探索奖励，尝试次数少的机器有更大的不确定性。这里显示选择前的分数及其带来的奖励。",
+      "Try each arm once. Then add an exploration bonus to its empirical mean. Less sampled arms get a larger uncertainty bonus. Inspect scores immediately before the choice and its reward."
+    ],
+    "equation": "a_t=\\arg\\max_a\\left(Q_a+c\\sqrt{\\ln t/N_a}\\right)",
+    "symbols": [
+      "N 是尝试次数，c 调节探索奖励。",
+      "N counts visits; c scales the bonus."
+    ],
+    "complexity": [
+      "每次选择 \\(O(k)\\)。",
+      "Each choice scans k arms in \\(O(k)\\)."
+    ],
+    "hint": [
+      "改变置信奖励系数。",
+      "Change the exploration bonus."
+    ],
+    "options": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0.7",
+        "0.7"
+      ],
+      [
+        "2.0",
+        "2.0"
+      ]
+    ],
+    "reading": "SB 2.7"
+  },
+  {
+    "id": "discounted-return",
+    "name": [
+      "马尔可夫决策过程与折扣回报",
+      "MDP and discounted return"
+    ],
+    "category": [
+      "地图与规划",
+      "Maps & planning"
+    ],
+    "question": [
+      "终点的一份奖励，起点值多少？",
+      "What is a distant reward worth at the start?"
+    ],
+    "explanation": [
+      "沿四个状态的确定路径前进。每一步贡献即时奖励，距离越远，奖励前的折扣幂次越大。到达终点后停止。",
+      "Follow a deterministic four-state path. Each reward contributes immediately at its own step; more distant rewards carry a higher power of the discount. The terminal state ends the episode."
+    ],
+    "equation": "G_0=\\sum_{t=0}^{T-1}\\gamma^t r_{t+1}",
+    "symbols": [
+      "格子显示状态顺序，高亮走到的位置。",
+      "Cells show the state sequence. The highlight follows the visit."
+    ],
+    "complexity": [
+      "长度 T 的轨迹求回报 \\(O(T)\\)。",
+      "Summing a T-step episode takes \\(O(T)\\)."
+    ],
+    "hint": [
+      "改变折扣，比较近处和远处的奖励。",
+      "Vary the discount to compare near and distant rewards."
+    ],
+    "options": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "0.95",
+        "0.95"
+      ]
+    ],
+    "reading": "SB 3.3"
+  },
+  {
+    "id": "policy-evaluation",
+    "name": [
+      "策略评估",
+      "Policy evaluation"
+    ],
+    "category": [
+      "地图与规划",
+      "Maps & planning"
+    ],
+    "question": [
+      "遵循固定策略，每个位置的期望回报是多少？",
+      "What is each position worth under a fixed policy?"
+    ],
+    "explanation": [
+      "机器人按固定概率向右或向下，碰到墙会原地等待。对两种动作的目标按概率加权，同步更新所有普通格。",
+      "Move right or down with fixed probabilities, waiting at a wall. Average both action targets under that policy and update every nonterminal cell synchronously."
+    ],
+    "equation": "V_{k+1}(s)=\\sum_a\\pi(a\\mid s)[r+\\gamma V_k(s')]",
+    "symbols": [
+      "右上、右下出口分别支付 4 和 8，进入后结束。",
+      "Entering the upper or lower exit pays 4 or 8 and terminates."
+    ],
+    "complexity": [
+      "K 次扫描、S 个状态和 A 个动作，\\(O(KSA)\\)。",
+      "K sweeps over S states and A actions take \\(O(KSA)\\)."
+    ],
+    "hint": [
+      "调节向右的概率，观察起点价值。",
+      "Change the probability of moving right."
+    ],
+    "options": [
+      [
+        "0.25",
+        "0.25"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "0.75",
+        "0.75"
+      ]
+    ],
+    "reading": "SB 4.1"
+  },
+  {
+    "id": "policy-iteration",
+    "name": [
+      "策略迭代",
+      "Policy iteration"
+    ],
+    "category": [
+      "地图与规划",
+      "Maps & planning"
+    ],
+    "question": [
+      "给旧策略估值后，哪个方向值得改变？",
+      "After evaluating a policy, which actions should change?"
+    ],
+    "explanation": [
+      "先一直向右。固定动作并反复求值直到数值收敛，再选择每格回报最高的动作。对照评估和改进两个画面。",
+      "Start by always moving right. Hold the policy fixed and evaluate to numerical convergence, then choose the best action in each cell. Compare the evaluation and improvement frames."
+    ],
+    "equation": "\\pi'(s)=\\arg\\max_a [r(s,a)+\\gamma V^\\pi(s')]",
+    "symbols": [
+      "普通格耗费 1，进入出口后其后续价值为零。",
+      "Ordinary moves cost 1. An exit has zero continuation value."
+    ],
+    "complexity": [
+      "I 次改进，每轮 K 次确定策略扫描和一次贪心扫描，\\(O(IS(K+A))\\)。",
+      "I improvements with K deterministic evaluation sweeps cost \\(O(IS(K+A))\\)."
+    ],
+    "hint": [
+      "调节右下出口的奖励。",
+      "Change the lower exit reward."
+    ],
+    "options": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "6",
+        "6"
+      ],
+      [
+        "12",
+        "12"
+      ]
+    ],
+    "reading": "SB 4.3"
+  },
+  {
+    "id": "value-iteration",
+    "name": [
+      "价值迭代",
+      "Value iteration"
+    ],
+    "category": [
+      "地图与规划",
+      "Maps & planning"
+    ],
+    "question": [
+      "哪一个出口值得绕路？",
+      "Which exit is worth a detour?"
+    ],
+    "explanation": [
+      "每步可向上下左右移动，碰墙留在原地。从零开始同步更新整张地图，终点的奖励逐格传回。改变右下出口的奖励会改变最优路线。",
+      "Move in four directions; a wall keeps the agent in place. Starting at zero, sweep the whole map synchronously. Rewards propagate one cell per sweep. Change the lower exit reward to change the optimal route."
+    ],
+    "equation": "V_{k+1}(s)=\\max_a [r(s,a)+\\gamma V_k(s')]",
+    "symbols": [
+      "进入出口领取一次奖励后结束，普通一步消耗 1。",
+      "Entering an exit pays its reward once. Other steps cost 1."
+    ],
+    "complexity": [
+      "确定性转移，K 次扫描耗时 \\(O(KSA)\\)。",
+      "K sweeps with deterministic transitions take \\(O(KSA)\\)."
+    ],
+    "hint": [
+      "调节右下出口奖励，观察箭头的转向。",
+      "Change the lower exit reward and follow the policy arrows."
+    ],
+    "options": [
+      [
+        "2",
+        "2"
+      ],
+      [
+        "6",
+        "6"
+      ],
+      [
+        "12",
+        "12"
+      ]
+    ],
+    "reading": "SB 4.4"
+  },
+  {
+    "id": "monte-carlo",
+    "name": [
+      "蒙特卡洛预测",
+      "Monte Carlo prediction"
+    ],
+    "category": [
+      "从经验学习",
+      "Learning from experience"
+    ],
+    "question": [
+      "能只凭完整经历估计起点价值吗？",
+      "Can completed episodes estimate a state's value?"
+    ],
+    "explanation": [
+      "每次从起点走到终点才结算一次实际回报。每个回合第一次访问起点得到一个样本，用增量平均逐步估计它的价值。",
+      "Wait for each episode to finish and calculate its realized return. Each first visit to the start contributes one sample. Incrementally average those samples to estimate its value."
+    ],
+    "equation": "V_n=V_{n-1}+\\frac{G_n-V_{n-1}}n",
+    "symbols": [
+      "各柱是不同回合从起点出发的实际回报。",
+      "Each bar is the observed return from the start of one episode."
+    ],
+    "complexity": [
+      "所有回合总步数 T，计算耗时 \\(O(T)\\)。",
+      "Computing all returns takes \\(O(T)\\) for T total transitions."
+    ],
+    "hint": [
+      "改变折扣，比较同一批回合。",
+      "Change the discount for the same episodes."
+    ],
+    "options": [
+      [
+        "0.2",
+        "0.2"
+      ],
+      [
+        "0.6",
+        "0.6"
+      ],
+      [
+        "1.0",
+        "1.0"
+      ]
+    ],
+    "reading": "SB 5.1"
+  },
+  {
+    "id": "td-zero",
+    "name": [
+      "时序差分 TD(0)",
+      "TD(0) prediction"
+    ],
+    "category": [
+      "从经验学习",
+      "Learning from experience"
+    ],
+    "question": [
+      "能在走到终点之前学习吗？",
+      "Can we learn before the episode ends?"
+    ],
+    "explanation": [
+      "经历一次转移就用下一状态的当前估值修正出发点。起初只有最后一步拿到奖励，下一回合价值便能向前传播。",
+      "Update the departure state after each transition using the current estimate at the next state. On the first pass only the last move sees the reward; later passes carry it backward."
+    ],
+    "equation": "V(s)\\gets V(s)+\\alpha[r+\\gamma V(s')-V(s)]",
+    "symbols": [
+      "终止转移的目标只含即时奖励。",
+      "A terminal transition has only its immediate reward as target."
+    ],
+    "complexity": [
+      "表格存储下每次更新 \\(O(1)\\)。",
+      "A tabular update takes \\(O(1)\\) per transition."
+    ],
+    "hint": [
+      "改变学习率，再逐步观察价值回传。",
+      "Vary the learning rate and watch value propagate."
+    ],
+    "options": [
+      [
+        "0.2",
+        "0.2"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "1.0",
+        "1.0"
+      ]
+    ],
+    "reading": "SB 6.1"
+  },
+  {
+    "id": "sarsa",
+    "name": [
+      "SARSA",
+      "SARSA"
+    ],
+    "category": [
+      "从经验学习",
+      "Learning from experience"
+    ],
+    "question": [
+      "下一步实际选择会怎样改变目标？",
+      "How does the actual next action affect the target?"
+    ],
+    "explanation": [
+      "在 S 到 T 的同一条转移上，只使用策略在 T 实际选择的动作估值。第二步进入终点后，直接用奖励更新。与 Q-learning 使用相同的初值和经历。",
+      "On the S-to-T transition use the value of the action actually chosen at T. On the next, terminal transition use the reward alone. Initial estimates and experiences match the Q-learning experiment."
+    ],
+    "equation": "Q(s,a)\\gets Q(s,a)+\\alpha[r+\\gamma Q(s',a')-Q(s,a)]",
+    "symbols": [
+      "T 的两个动作初始估值为 1 和 5；选择器决定实际动作。",
+      "At T the two starting estimates are 1 and 5. The control selects the actual action."
+    ],
+    "complexity": [
+      "已知下一动作的表格更新 \\(O(1)\\)。",
+      "The tabular update costs \\(O(1)\\) given the next action."
+    ],
+    "hint": [
+      "选择 T 的实际动作，和 Q-learning 的第一步比较。",
+      "Choose the actual action at T and compare the first update with Q-learning."
+    ],
+    "options": [
+      [
+        "动作 A",
+        "Action A"
+      ],
+      [
+        "动作 B",
+        "Action B"
+      ]
+    ],
+    "reading": "SB 6.4"
+  },
+  {
+    "id": "q-learning",
+    "name": [
+      "Q-learning",
+      "Q-learning"
+    ],
+    "category": [
+      "从经验学习",
+      "Learning from experience"
+    ],
+    "question": [
+      "行为相同，学习目标也会相同吗？",
+      "Can the same behavior lead to a different target?"
+    ],
+    "explanation": [
+      "使用与 SARSA 完全相同的经历。第一步的目标取下一状态所有动作估值中的最大值，实际选哪个动作只影响下一条经历。",
+      "Replay exactly the SARSA experience. The first target uses the largest next-state action value. The action actually selected affects the next experience."
+    ],
+    "equation": "Q(s,a)\\gets Q(s,a)+\\alpha[r+\\gamma\\max_b Q(s',b)-Q(s,a)]",
+    "symbols": [
+      "行是 S 和 T，列是动作 A 和 B。终点不再自举。",
+      "Rows represent S and T, columns are actions A and B. Terminal updates do not bootstrap."
+    ],
+    "complexity": [
+      "扫描 A 个候选动作求最大值 \\(O(A)\\)。",
+      "Scanning A action values for the target costs \\(O(A)\\)."
+    ],
+    "hint": [
+      "切换实际动作，核对第一步的目标。",
+      "Switch the next action and inspect the first target."
+    ],
+    "options": [
+      [
+        "动作 A",
+        "Action A"
+      ],
+      [
+        "动作 B",
+        "Action B"
+      ]
+    ],
+    "reading": "SB 6.5"
+  },
+  {
+    "id": "dqn",
+    "name": [
+      "深度 Q 网络 DQN",
+      "Deep Q-network"
+    ],
+    "category": [
+      "神经网络与策略",
+      "Networks & policies"
+    ],
+    "question": [
+      "同一条经验为何需要两套权重？",
+      "Why does one experience need two networks?"
+    ],
+    "explanation": [
+      "从三条回放经验中选一条。在线网络预测当前动作价值，冻结的目标网络提供下一状态的最大值。做一次梯度更新并对照两套网络，最后演示定期硬同步。",
+      "Select one replay experience. The online network predicts the current action value; the frozen target network supplies the next-state maximum. Take a gradient step, compare both networks, then perform a scheduled hard synchronization."
+    ],
+    "equation": "y=r+\\gamma(1-d)\\max_b Q_{\\theta^-}(s',b),\\quad L=\\tfrac12(Q_\\theta(s,a)-y)^2",
+    "symbols": [
+      "网络为标量输入、两个 ReLU 隐藏单元和两个动作输出。d 表示终止。",
+      "A scalar input feeds two ReLU units and two action outputs. The flag d marks termination."
+    ],
+    "complexity": [
+      "单条经验、P 个参数，前反向与复制均为 \\(O(P)\\)。",
+      "A single experience costs \\(O(P)\\) for forward/backward passes or synchronizing P parameters."
+    ],
+    "hint": [
+      "选择回放经验，跟踪被冻结的目标值。",
+      "Select a replay transition and follow its frozen target."
+    ],
+    "options": [
+      [
+        "S→T，动作 A",
+        "S to T, action A"
+      ],
+      [
+        "T→终点，动作 B",
+        "T to exit, action B"
+      ],
+      [
+        "T→S，动作 A",
+        "T to S, action A"
+      ]
+    ],
+    "reading": "DQN"
+  },
+  {
+    "id": "reinforce",
+    "name": [
+      "策略梯度 REINFORCE",
+      "REINFORCE"
+    ],
+    "category": [
+      "神经网络与策略",
+      "Networks & policies"
+    ],
+    "question": [
+      "一次高回报选择怎样改变策略？",
+      "How does a rewarding choice change a policy?"
+    ],
+    "explanation": [
+      "直接学习两个动作的概率。在单步回合中按当前策略采样动作，再把实际回报乘以对数概率的梯度。得到高回报的动作会更容易再次出现。",
+      "Learn the two action probabilities directly. In each one-step episode sample from the current policy, then scale the log-probability gradient by the observed return. Rewarded actions become easier to sample again."
+    ],
+    "equation": "\\theta\\gets\\theta+\\eta G\\,\\nabla_\\theta\\log\\pi_\\theta(a)",
+    "symbols": [
+      "用一个逻辑值参数表示选 B 的概率；单步回报等于奖励。",
+      "One logit sets the probability of B. In a one-step episode the return equals its reward."
+    ],
+    "complexity": [
+      "本例两个动作、一个参数，每回合 \\(O(1)\\)。",
+      "With two actions and one scalar parameter each episode takes \\(O(1)\\)."
+    ],
+    "hint": [
+      "改变 B 的回报，比较策略的演变。",
+      "Change the reward for B and follow the policy."
+    ],
+    "options": [
+      [
+        "−2",
+        "−2"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "3",
+        "3"
+      ]
+    ],
+    "reading": "SB 13.3"
+  }
+]

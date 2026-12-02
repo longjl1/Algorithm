@@ -5,7 +5,7 @@ import { appearanceBootstrap } from "@/lib/appearance";
 
 export const metadata: Metadata = {
   title: "{ Algorithm Studios }",
-  description: "用小球探索插入排序、K-Means、XOR 和强化学习。",
+  description: "通过交互实验探索通用算法、机器学习、深度学习和强化学习，对照公式与可运行的 Python。",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

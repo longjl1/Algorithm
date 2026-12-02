@@ -32,6 +32,7 @@ import { heat, heatInk } from "../heat";
 
 export type Stage = { action: string; note: string; marker: string };
 export type Work = {
+  sequence?: boolean;
   plot: ReactNode;
   control?: ReactNode;
   stages: Stage[];

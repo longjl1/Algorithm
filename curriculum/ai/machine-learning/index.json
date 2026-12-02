@@ -1,0 +1,292 @@
+[
+  {
+    "id": "naive-bayes",
+    "name": [
+      "朴素贝叶斯",
+      "Naive Bayes"
+    ],
+    "category": [
+      "判断类别",
+      "Classification"
+    ],
+    "question": [
+      "看到黄色和细长，哪种水果更可能？",
+      "Which fruit is more likely given its color and shape?"
+    ],
+    "explanation": [
+      "两个篮子里的香蕉与苹果一样多。先乘上颜色的条件概率，再乘上形状的条件概率，最后归一化。这里假设已知水果类别后两条线索条件独立。",
+      "The baskets contain equal numbers of bananas and apples. Multiply each prior by its color likelihood, then its shape likelihood, and normalize. The model assumes conditional independence given the fruit."
+    ],
+    "equation": "P(c\\mid x)=\\frac{P(c)\\prod_j P(x_j\\mid c)}{\\sum_b P(b)\\prod_j P(x_j\\mid b)}",
+    "symbols": [
+      "每个分子是先验乘以已观察线索的似然。",
+      "Each numerator is a prior multiplied by the likelihoods of observed clues."
+    ],
+    "complexity": [
+      "对 C 类、d 条线索预测 \\(O(Cd)\\)。",
+      "Prediction for C classes and d clues takes \\(O(Cd)\\)."
+    ],
+    "hint": [
+      "选择水果线索，再逐次加入证据。",
+      "Choose the clues and reveal the evidence."
+    ],
+    "options": [
+      [
+        "黄色、细长",
+        "Yellow, long"
+      ],
+      [
+        "黄色、圆",
+        "Yellow, round"
+      ],
+      [
+        "红色、圆",
+        "Red, round"
+      ]
+    ],
+    "reading": "ISLP 4"
+  },
+  {
+    "id": "linear-svm",
+    "name": [
+      "线性支持向量机",
+      "Linear SVM"
+    ],
+    "category": [
+      "判断类别",
+      "Classification"
+    ],
+    "question": [
+      "哪两列样本决定间隔？",
+      "Which two columns set the margin?"
+    ],
+    "explanation": [
+      "上下对称的两类样本可以用竖线分开。最近的一对异类样本给出最大间隔的两条边界；把右侧支撑点移近，间隔随之收窄。",
+      "The two classes are symmetric about the horizontal axis. Their closest opposing columns determine the maximum-margin boundaries. Moving the right support points inward narrows the margin."
+    ],
+    "equation": "w=\\frac{2}{x_+-x_-},\\quad b=-w\\frac{x_-+x_+}{2}",
+    "symbols": [
+      "此对称例子的分界面为 wx+b=0，两条间隔边界为 ±1。",
+      "In this symmetric example the separator satisfies wx+b=0 and the margins have scores ±1."
+    ],
+    "complexity": [
+      "扫描 n 点找两列极值 \\(O(n)\\)，二维预测 \\(O(1)\\)。",
+      "Finding the extremes in this symmetric sample takes \\(O(n)\\); prediction takes \\(O(1)\\)."
+    ],
+    "hint": [
+      "拖动右侧支撑列，或使用下方位置选择器。",
+      "Drag the right support column or use its position control."
+    ],
+    "options": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ]
+    ],
+    "reading": "ISLP 9"
+  },
+  {
+    "id": "hierarchical",
+    "name": [
+      "凝聚型层次聚类",
+      "Agglomerative clustering"
+    ],
+    "category": [
+      "发现分组",
+      "Clustering"
+    ],
+    "question": [
+      "在多高的位置切开树？",
+      "Where should we cut the tree?"
+    ],
+    "explanation": [
+      "从单点簇开始，每次合并最近的两个簇。单链接把两簇间最短的点对距离当作簇间距离。提高切线，会把更远的邻居也纳入同一组。",
+      "Start with singleton clusters. Merge the two clusters with the closest pair of points. Raising the cut admits increasingly distant neighbors to the same group."
+    ],
+    "equation": "d(A,B)=\\min_{a\\in A,b\\in B}\\lvert a-b\\rvert",
+    "symbols": [
+      "树的合并高度表示距离；低于或等于切线的合并生效。",
+      "Merge height encodes distance. Merges at or below the cut take effect."
+    ],
+    "complexity": [
+      "每轮直接扫描点对，总计 \\(O(n^3)\\)。",
+      "Scanning point pairs in each round takes \\(O(n^3)\\) overall."
+    ],
+    "hint": [
+      "拖动切线，对照叶节点与分组数。",
+      "Drag the cut and compare the leaves with the cluster count."
+    ],
+    "options": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "1"
+      ],
+      [
+        "2",
+        "2"
+      ],
+      [
+        "3",
+        "3"
+      ],
+      [
+        "4",
+        "4"
+      ]
+    ],
+    "reading": "ISLP 12"
+  },
+  {
+    "id": "dbscan",
+    "name": [
+      "密度聚类 DBSCAN",
+      "DBSCAN"
+    ],
+    "category": [
+      "发现分组",
+      "Clustering"
+    ],
+    "question": [
+      "一个点何时能把簇向外扩展？",
+      "When can a point expand a cluster?"
+    ],
+    "explanation": [
+      "以样本为圆心检查邻域。含自己至少三个点的邻域产生核心点。核心点可以继续扩张；边界点可以加入，数量不足且不可达的点留作噪声。",
+      "Inspect the neighborhood of each point. A core point has at least three neighbors counting itself. Core points expand a cluster; reachable border points join it. Unreachable samples remain noise."
+    ],
+    "equation": "N_\\varepsilon(p)=\\{q:\\lVert p-q\\rVert_2\\le\\varepsilon\\}",
+    "symbols": [
+      "半径圈标出本步查询，灰色表示尚未归组。",
+      "The circle shows the neighborhood being queried. Gray points have no cluster assignment."
+    ],
+    "complexity": [
+      "缓存访问状态并直接扫描邻域耗时 \\(O(n^2)\\)。",
+      "With visited flags and a full scan per neighborhood the cost is \\(O(n^2)\\)."
+    ],
+    "hint": [
+      "调节邻域半径，观察连通和噪声。",
+      "Change the radius and watch connectivity and noise."
+    ],
+    "options": [
+      [
+        "0.7",
+        "0.7"
+      ],
+      [
+        "1.1",
+        "1.1"
+      ],
+      [
+        "2.2",
+        "2.2"
+      ]
+    ],
+    "reading": "DBSCAN"
+  },
+  {
+    "id": "random-forest",
+    "name": [
+      "随机森林",
+      "Random forest"
+    ],
+    "category": [
+      "组合多个模型",
+      "Ensembles"
+    ],
+    "question": [
+      "多棵小树如何判断同一个样本？",
+      "How do small trees vote on the same sample?"
+    ],
+    "explanation": [
+      "每棵树从带放回抽样的数据中学习，在根节点随机选一个特征并最小化子节点的加权基尼不纯度。这里限制深度为一，便于看清每条分支和投票。",
+      "Each depth-one tree learns from a bootstrap sample. It chooses one random feature and finds the threshold minimizing weighted child impurity. Follow each branch to see how votes accumulate."
+    ],
+    "equation": "\\hat y=\\operatorname{mode}\\{h_b(x)\\}_{b=1}^{B}",
+    "symbols": [
+      "投票相同时本例选 A。",
+      "Tied votes select A here."
+    ],
+    "complexity": [
+      "本例 B 棵树枚举阈值并重扫 n 个点，训练 \\(O(Bn^2)\\)，预测 \\(O(B)\\)。",
+      "B stumps rescan n rows per candidate: \\(O(Bn^2)\\) training, \\(O(B)\\) prediction."
+    ],
+    "hint": [
+      "选择查询点，逐棵查看完整的小树。",
+      "Choose a query and inspect each complete tree."
+    ],
+    "options": [
+      [
+        "(0, 0)",
+        "(0, 0)"
+      ],
+      [
+        "(2, 2)",
+        "(2, 2)"
+      ],
+      [
+        "(0, 2)",
+        "(0, 2)"
+      ]
+    ],
+    "reading": "ISLP 8"
+  },
+  {
+    "id": "gradient-boosting",
+    "name": [
+      "梯度提升树",
+      "Gradient boosting"
+    ],
+    "category": [
+      "组合多个模型",
+      "Ensembles"
+    ],
+    "question": [
+      "下一棵树应该修正哪些误差？",
+      "What should the next tree correct?"
+    ],
+    "explanation": [
+      "从目标均值开始。每一轮用一棵回归树桩拟合当前残差，将它的预测乘学习率后加到已有预测上。竖线表示剩余误差。",
+      "Start at the mean target. Fit a regression stump to the current residuals, scale its prediction by the learning rate and add it to the running fit. The vertical gaps are the remaining errors."
+    ],
+    "equation": "F_m(x)=F_{m-1}(x)+\\eta h_m(x)",
+    "symbols": [
+      "树桩两侧分别预测当地残差的均值。",
+      "Each side of a stump predicts its mean residual."
+    ],
+    "complexity": [
+      "B 轮各枚举 n 个切点并重扫数据，\\(O(Bn^2)\\)。",
+      "B rounds scanning n observations at each candidate split take \\(O(Bn^2)\\)."
+    ],
+    "hint": [
+      "改变学习率，比较四轮后的拟合曲线。",
+      "Change the learning rate and compare the fit after four rounds."
+    ],
+    "options": [
+      [
+        "0.2",
+        "0.2"
+      ],
+      [
+        "0.5",
+        "0.5"
+      ],
+      [
+        "1.0",
+        "1.0"
+      ]
+    ],
+    "reading": "ISLP 8"
+  }
+]
