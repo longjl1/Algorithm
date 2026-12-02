@@ -1,6 +1,6 @@
 @6.1|数组中的堆|Heaps in arrays
 沿父节点找到两个孩子，核对父值总是较大。|Visit each parent with its children and check the maximum stays above them.
-left(i)=2i+1|使用从零开始的数组下标。|Array indices start at zero.
+\operatorname{left}(i)=2i+1|使用从零开始的数组下标。|Array indices start at zero.
 a = [9,7,8,2,3,4]
 for i in range(len(a)//2):
     print(a[i], '→', *a[2*i+1:2*i+3])
@@ -20,7 +20,7 @@ while 2*i+1 < len(a):
 
 @6.3|自底向上建堆|Build a heap
 从最后一个内部节点向根修复；处理一个父节点时，它的两个子树已经是堆。|Repair internal nodes backward. Both child subtrees already satisfy heap order.
-Σₕ n·h/2ʰ⁺¹ = O(n)|深度较大的下沉只发生在少数节点。|Only a few nodes can travel far.
+\sum_{h\ge0}\frac{nh}{2^{h+1}}=O(n)|深度较大的下沉只发生在少数节点。|Only a few nodes can travel far.
 a = [2,3,7,9,5]
 for root in reversed(range(len(a)//2)):
     i = root
@@ -33,7 +33,7 @@ for root in reversed(range(len(a)//2)):
 
 @6.4|堆排序|Heapsort
 每次取出堆顶极值。这个额外空间版本依次输出最小值，可与原地最大堆的逆向写入比较。|Extract the smallest heap item repeatedly. This extra-space version builds the result forward.
-T(n)=Θ(n log n) worst case|建堆后进行 n 次取顶。|Heap construction is followed by n extractions.
+T_{\mathrm{worst}}(n)=\Theta(n\log n)|建堆后进行 n 次取顶。|Heap construction is followed by n extractions.
 import heapq
 a = [5,2,8,1]
 heapq.heapify(a)
@@ -44,7 +44,7 @@ while a:
 
 @6.5|优先队列|Priority queues
 紧急程度用小数值表示。任务进入堆后，最紧急的先出队。|Smaller numbers mean more urgent tasks. Remove the most urgent task first.
-extract-min = O(log n)|n 是当前任务数。|n is the current task count.
+T_{\text{extract-min}}(n)=O(\log n)|n 是当前任务数。|n is the current task count.
 import heapq
 jobs = []
 for job in [(3,'C'),(1,'A'),(2,'B')]:
@@ -54,7 +54,7 @@ while jobs:
 
 @7.1|快速排序与划分|Quicksort partition
 选最后一个数作为枢轴，把较小值移到边界左侧，再把枢轴放回边界。|Use the last value as pivot. Move smaller items behind a boundary and place the pivot there.
-a[:i] ≤ pivot|i 左侧已经扫描且不大于枢轴。|The prefix before i contains scanned items no larger than the pivot.
+a_j\le p\quad(0\le j<i)|i 左侧已经扫描且不大于枢轴。|The prefix before i contains scanned items no larger than the pivot.
 a = [6,2,5,1,4]
 i = 0
 for j in range(len(a)-1):
@@ -67,7 +67,7 @@ print(*a)
 
 @7.2|快速排序的划分质量|Quicksort performance
 给定同样长度，分别模拟极端划分与对半划分，比较总比较次数。|Compare total comparisons for extreme and balanced splits at equal lengths.
-C(n)=n−1+C(k)+C(n−1−k)|k 是枢轴左侧元素数。|k counts elements left of the pivot.
+C(n)=n-1+C(k)+C(n-1-k)|k 是枢轴左侧元素数。|k counts elements left of the pivot.
 def cost(n,balanced):
     if n < 2: return 0
     k = n//2 if balanced else 0
@@ -77,7 +77,7 @@ for n in (3,7,15):
 
 @7.3|随机快速排序|Randomized quicksort
 在每个非平凡子数组中均匀抽取枢轴。每步读出枢轴以及分出的左右两组。|Sample a pivot in each nontrivial subarray and inspect the two partitions.
-P(pivot=x)=1/n|本例各键互异。|The example has distinct keys.
+\Pr(\mathrm{pivot}=x)=\frac1n|本例各键互异。|The example has distinct keys.
 from random import Random
 rng = Random(4)
 def sort(a):
@@ -90,13 +90,13 @@ print(*sort([6,2,7,1,5]))
 
 @7.4|快速排序的期望比较数|Expected quicksort comparisons
 按排序后的秩观察一对键。只有区间内最先被选中的枢轴是端点时，它们才直接比较。|A pair of ranks is compared if the first pivot selected within its interval is an endpoint.
-P(compare i,j)=2/(j−i+1)|每步显示两秩及比较概率。|Read the ranks and their comparison probability.
+\Pr(i\text{ compared with }j)=\frac2{j-i+1}|每步显示两秩及比较概率。|Read the ranks and their comparison probability.
 for j in range(2,7):
     print(1,j,round(2/j,3))
 
 @8.1|比较排序的下界|Comparison sorting lower bound
 每个互异排列都需要决策树中的一个叶子；一次是非比较最多增加一层二叉分支。|Each permutation needs a leaf. One yes/no comparison adds one binary level.
-h ≥ ⌈log₂(n!)⌉|显示 n、叶子数、最少的最坏比较次数下界。|Read n, leaves and the worst-case comparison lower bound.
+h\ge\left\lceil\log_2(n!)\right\rceil|显示 n、叶子数、最少的最坏比较次数下界。|Read n, leaves and the worst-case comparison lower bound.
 from math import factorial
 for n in range(2,7):
     leaves = factorial(n)
@@ -104,7 +104,7 @@ for n in range(2,7):
 
 @8.2|计数排序|Counting sort
 先累计每个键的频数，再按键顺序还原整行。|Count occurrences per key, then reconstruct the row in key order.
-T=Θ(n+k)|k 是键域大小。|k is the size of the key range.
+T(n,k)=\Theta(n+k)|k 是键域大小。|k is the size of the key range.
 a = [2,0,2,1,0]
 counts = [0]*3
 for x in a:
@@ -114,7 +114,7 @@ print(*(x for x,c in enumerate(counts) for _ in range(c)))
 
 @8.3|基数排序|Radix sort
 先按个位，再按十位稳定分配。相同十位的元素保留个位顺序。|Stably bucket units before tens so ties in the tens digit preserve units order.
-digit(x,p)=⌊x/p⌋ mod 10|p 是当前位权。|p is the current place value.
+\operatorname{digit}(x,p)=\left\lfloor\frac{x}{p}\right\rfloor\bmod 10|p 是当前位权。|p is the current place value.
 a = [32,14,21,13,42]
 for p in (1,10):
     bins = [[] for _ in range(10)]
@@ -124,7 +124,7 @@ for p in (1,10):
 
 @8.4|桶排序|Bucket sort
 把单位区间分桶，分别局部排序，再顺序连接。|Distribute unit-interval values into buckets, sort locally and concatenate.
-b(x)=⌊kx⌋|k 是桶数，输入小于 1。|k is bucket count and inputs are below one.
+b(x)=\lfloor kx\rfloor|k 是桶数，输入小于 1。|k is bucket count and inputs are below one.
 a = [.72,.15,.61,.28,.05]
 bins = [[] for _ in range(3)]
 for x in a: bins[int(3*x)].append(x)
@@ -135,7 +135,7 @@ for bucket in bins:
 
 @9.1|同时寻找极值|Minimum and maximum
 两两比较，较小者挑战最小纪录，较大者挑战最大纪录。|Compare in pairs. Only the smaller challenges the minimum and only the larger challenges the maximum.
-3n/2−2|偶数 n 时的比较次数。|Comparison count for even n.
+C(n)=\frac{3n}{2}-2,\quad n\equiv0\pmod2|偶数 n 时的比较次数。|Comparison count for even n.
 a = [4,8,3,6,1,9]
 lo,hi = sorted(a[:2])
 print(lo,hi)
@@ -146,7 +146,7 @@ for i in range(2,len(a),2):
 
 @9.2|随机选择|Randomized selection
 按枢轴分组后，只追踪含有所求秩的一组。|Partition around a random pivot and keep only the group containing the target rank.
-rank(p)=1+count(x<p)|示例各值互异，k 从 1 开始。|Keys are distinct and k starts at one.
+\operatorname{rank}(p)=1+\#\{i:a_i<p\}|示例各值互异，k 从 1 开始。|Keys are distinct and k starts at one.
 from random import Random
 rng = Random(2)
 a,k = [7,3,8,1,6],3
@@ -161,7 +161,7 @@ while a:
 
 @9.3|中位数的中位数|Median of medians
 五个一组取中位数，再从中位数里选枢轴，丢弃无需搜索的一侧。|Group by fives and select a pivot from group medians. Discard the side missing the target.
-T(n) ≤ T(⌈n/5⌉)+T(7n/10+O(1))+O(n)|两个递归项分别用于选择枢轴和缩小搜索。|The calls choose the pivot and continue the search.
+T(n)\le T(\lceil n/5\rceil)+T(7n/10+O(1))+O(n)|两个递归项分别用于选择枢轴和缩小搜索。|The calls choose the pivot and continue the search.
 def select(a,k):
     if len(a)<=5: return sorted(a)[k]
     groups = [sorted(a[i:i+5]) for i in range(0,len(a),5)]
@@ -176,7 +176,7 @@ print(select([9,2,8,1,6,4,7,3,5,0,11],5))
 
 @10.1|数组、栈与队列|Arrays, stacks and queues
 把同一批元素放入栈和队列，对照它们的取出顺序。|Insert the same values into a stack and queue and compare removal order.
-stack=LIFO · queue=FIFO|左列为出栈，右列为出队。|Left is stack output, right is queue output.
+\mathrm{stack}:\mathrm{LIFO},\qquad \mathrm{queue}:\mathrm{FIFO}|左列为出栈，右列为出队。|Left is stack output, right is queue output.
 from collections import deque
 stack,queue = [1,2,3],deque([1,2,3])
 while stack:
@@ -184,7 +184,7 @@ while stack:
 
 @10.2|链表|Linked lists
 从头节点开始，每一步读取当前节点，再跟随它的后继指针。|Start at the head and follow one successor pointer at a time.
-x ← next[x]|空指针意味着到达链尾。|A null pointer ends traversal.
+x\gets\operatorname{next}[x]|空指针意味着到达链尾。|A null pointer ends traversal.
 links = {'A':'D','D':'B','B':None}
 node = 'A'
 while node is not None:
@@ -193,7 +193,7 @@ while node is not None:
 
 @10.3|有根树的表示|Representing rooted trees
 从根向下列出每个节点的孩子。输入通过孩子表表示同一棵树。|List children from the root down using adjacency lists.
-edges = n−1|连通无环的 n 节点树有 n−1 条边。|A connected acyclic tree with n nodes has n−1 edges.
+\lvert E\rvert=n-1|连通无环的 n 节点树有 \(n-1\) 条边。|A connected acyclic tree with n nodes has \(n-1\) edges.
 tree = {'A':['B','C'],'B':['D'],'C':[],'D':[]}
 def walk(x):
     print(x,'→',*(tree[x] or ['∅']))
@@ -202,7 +202,7 @@ walk('A')
 
 @11.1|直接寻址表|Direct addressing
 用整数键直接访问槽位。删除只需清空这个键的槽。|Access slots directly by integer key. Clear a slot to delete its key.
-slot(k)=k|空间随键域大小增长。|Space grows with the size of the key universe.
+\operatorname{slot}(k)=k|空间随键域大小增长。|Space grows with the size of the key universe.
 slots = ['·']*5
 for key in (3,1,4):
     slots[key] = key
@@ -212,7 +212,7 @@ print(*slots)
 
 @11.2|链式散列|Hash tables with chaining
 键先映射到桶；发生碰撞时，同桶的键串在一起。|Hash keys to buckets and keep colliding keys in the same chain.
-α=n/m|n 是键数，m 是桶数。|n counts keys and m counts buckets.
+\alpha=\frac{n}{m}|n 是键数，m 是桶数。|n counts keys and m counts buckets.
 bins = [[] for _ in range(3)]
 for key in (2,5,1,8):
     b = key%3
@@ -221,14 +221,14 @@ for key in (2,5,1,8):
 
 @11.3|散列函数|Hash functions
 对同一组键更换除数，观察等间距键如何集中在同一桶。|Change the modulus for evenly spaced keys and inspect clustering.
-h(k)=k mod m|每行给出 m 以及各键的槽号。|Read m followed by slot numbers.
+h(k)=k\bmod m|每行给出 m 以及各键的槽号。|Read m followed by slot numbers.
 keys = [1,5,9,13]
 for m in (3,4,5):
     print(m,'→',*(k%m for k in keys))
 
 @11.4|开放寻址|Open addressing
 初始槽被占时，逐个检查后续槽，直到遇到空位。|On a collision probe successive slots until one is empty.
-h(k,i)=(k+i) mod m|i 是已尝试的偏移。|i is the current probe offset.
+h(k,i)=(k+i)\bmod m|i 是已尝试的偏移。|i is the current probe offset.
 slots = ['·']*5
 for k in (2,7,12):
     i = k%5
@@ -238,7 +238,7 @@ for k in (2,7,12):
 
 @11.5|散列的实践取舍|Practical hashing
 在线性探测中逐渐填满表，比较新键所需的探测次数。|Fill a linear-probing table and count probes per insertion.
-α=occupied/capacity|示例展示负载和探测数，键的分布也影响结果。|Read load and probes. The key distribution matters too.
+\alpha=\frac{n_{\mathrm{occupied}}}{m_{\mathrm{capacity}}}|示例展示负载和探测数，键的分布也影响结果。|Read load and probes. The key distribution matters too.
 slots = [None]*7
 for n,k in enumerate((0,7,14,1,8,15),1):
     i,p = k%7,1
@@ -248,7 +248,7 @@ for n,k in enumerate((0,7,14,1,8,15),1):
 
 @12.1|二叉搜索树的次序|Binary search tree order
 按左子树、根、右子树访问，输出逐渐形成有序序列。|Traverse left subtree, root and right subtree to obtain sorted keys.
-left < root < right|此例互异键满足子树次序。|Distinct keys respect subtree order.
+k_{\mathrm{left}}<k_{\mathrm{root}}<k_{\mathrm{right}}|此例互异键满足子树次序。|Distinct keys respect subtree order.
 tree = {5:(2,8),2:(1,3)}
 def visit(x):
     if x is None: return
@@ -260,7 +260,7 @@ visit(5)
 
 @12.2|搜索树查询|Querying a search tree
 比较目标与当前节点，排除整棵不可能含答案的子树。|Compare the target with each node and discard an entire subtree.
-search = O(h)|h 是沿搜索路径的树高。|h is tree height.
+T_{\mathrm{search}}=O(h)|h 是沿搜索路径的树高。|h is tree height.
 children = {5:(2,8),8:(7,9)}
 target,x = 7,5
 while x is not None:
@@ -270,7 +270,7 @@ while x is not None:
 
 @12.3|搜索树的插入与删除|Search tree insertion and deletion
 沿搜索路径插入新叶，再删除一个叶子，逐次检查树的有序遍历。|Insert at a missing child and delete a leaf, checking the inorder traversal after each change.
-update = O(h)|本例演示叶子删除；有两个孩子的节点可由中序后继替代。|This example deletes a leaf. A two-child node can be replaced by its inorder successor.
+T_{\mathrm{update}}=O(h)|本例演示叶子删除；有两个孩子的节点可由中序后继替代。|This example deletes a leaf. A two-child node can be replaced by its inorder successor.
 tree = {5:[2,8],2:[None,None],8:[None,None]}
 def inorder(x):
     if x is None: return []
@@ -286,13 +286,13 @@ print(*inorder(5))
 
 @13.1|红黑树的性质|Red-black invariants
 不同根叶路径可以有不同长度，但都经过相同数量的黑节点。|Root-to-leaf paths may differ in length but must agree on their black count.
-h ≤ 2 log₂(n+1)|红节点不能连续，黑高控制最长路径。|Red nodes cannot be consecutive, so black height bounds the longest path.
+h\le2\log_2(n+1)|红节点不能连续，黑高控制最长路径。|Red nodes cannot be consecutive, so black height bounds the longest path.
 for path in ('BB','BRB','BBR'):
     print(*path,'→',path.count('B'))
 
 @13.2|树旋转|Tree rotations
 把右孩子提升为根，它的左子树交给旧根。观察中序键顺序保持一致。|Promote the right child and transfer its left subtree. Inorder keys stay ordered.
-inorder(before)=inorder(after)|显示根、左孩子、右孩子。|Read root, left child and right child.
+\operatorname{inorder}(T_{\mathrm{before}})=\operatorname{inorder}(T_{\mathrm{after}})|显示根、左孩子、右孩子。|Read root, left child and right child.
 tree = {2:[1,4],4:[3,5]}
 x = 2
 print(x,*tree[x])
@@ -303,7 +303,7 @@ print(x,*tree[x])
 
 @13.3|红黑树插入修复|Red-black insertion repair
 新红节点与红父相邻时，红叔叔允许一次变色，把冲突向祖父传递。|A red parent and red uncle allow recoloring, moving the conflict toward the grandparent.
-black-height(before)=black-height(after)|依次显示祖父、父、叔、新节点颜色；最后恢复黑根。|Read grandparent, parent, uncle and new node. Restore a black root last.
+\operatorname{bh}(T_{\mathrm{before}})=\operatorname{bh}(T_{\mathrm{after}})|依次显示祖父、父、叔、新节点颜色；最后恢复黑根。|Read grandparent, parent, uncle and new node. Restore a black root last.
 g,p,u,x = 'B','R','R','R'
 print(g,p,u,x)
 if p==u=='R': g,p,u = 'R','B','B'
@@ -313,7 +313,7 @@ print(g,p,u,x)
 
 @13.4|红黑树删除修复|Red-black deletion repair
 删除黑叶后，一侧少一个黑节点。黑兄弟且其两个孩子皆黑时，兄弟变红，把差额移到父节点。|Deleting a black leaf leaves a deficit. A black sibling with black children can turn red, passing the deficit to the parent.
-Δblack-height = 1|本例父原为红色，变黑后补足两边黑高。|A red parent absorbs the deficit by turning black.
+\Delta_{\mathrm{black}}=1|本例父原为红色，变黑后补足两边黑高。|A red parent absorbs the deficit by turning black.
 parent,sibling = 'R','B'
 print(parent,sibling)
 sibling = 'R'
@@ -323,7 +323,7 @@ print(parent,sibling)
 
 @10.1-stack|栈的入栈与出栈|Stack · push and pop
 在同一端放入和取出元素。每次弹出都得到最后放入且仍在栈中的值。|Insert and remove at the same end. A pop retrieves the most recently inserted remaining item.
-top = n−1|n 为栈大小。打印内容从栈底排到栈顶。|n is stack size. Values run from bottom to top.
+\mathrm{top}=n-1|n 为栈大小。打印内容从栈底排到栈顶。|n is stack size. Values run from bottom to top.
 stack = []
 for x in (2,5,3):
     stack.append(x)
@@ -334,7 +334,7 @@ while stack:
 
 @10.1-queue|队列的入队与出队|Queue · enqueue and dequeue
 在队尾插入，从队首取出。较早到达的值总是先离开。|Append at the rear and take from the front. Earlier arrivals leave first.
-FIFO|球从队首排列到队尾，箭头前是刚出队的值。|Balls run from front to back. The value before the arrow just left.
+\mathrm{FIFO}|球从队首排列到队尾，箭头前是刚出队的值。|Balls run from front to back. The value before the arrow just left.
 from collections import deque
 queue = deque()
 for x in (2,5,3):
@@ -346,7 +346,7 @@ while queue:
 
 @12.3-successor|用后继删除内部节点|Deletion using a successor
 要删的根有两个孩子。先在右子树向左找到最小键，以该键替换根，再移除其旧位置。|The root has two children. Find the smallest key on its right, use it as the replacement and remove its old occurrence.
-successor(x)=minimum(right(x))|示例中后继只有右孩子，可直接接回其父。|The successor has only a right child here, which takes its former place.
+\operatorname{succ}(x)=\min(\operatorname{right}(x))|示例中后继只有右孩子，可直接接回其父。|The successor has only a right child here, which takes its former place.
 tree = {4:[2,8],2:[None,None],8:[6,9],6:[None,7],7:[None,None],9:[None,None]}
 x = 4
 parent,s = x,tree[x][1]

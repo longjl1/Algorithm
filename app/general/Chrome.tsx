@@ -1,4 +1,5 @@
 "use client";
+import { Formula } from "@/components/Formula";
 import AppearanceRail from "@/components/AppearanceRail";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -65,7 +66,7 @@ export function MathNotes({ i }: { i: number }) {
           <summary>
             {String.fromCharCode(65 + n)}　{a[i]}
           </summary>
-          <p>{a[2]}</p>
+          <Formula tex={a[2]} />
           <p>{a[3 + i]}</p>
         </details>
       ))}

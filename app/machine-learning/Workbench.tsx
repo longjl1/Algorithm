@@ -195,7 +195,7 @@ export function useWorkbench(
           "votes",
         ),
       ],
-      calculation: `Q = (${q.x}, ${q.y})　·　d² ↑ = [${ranked.map((p) => Number(fixed(p.d))).join(", ")}]　·　${votes} → ${prediction}`,
+      calculation: String.raw`\begin{aligned} Q&=(${q.x},${q.y})\\ (d_{(1)}^2,\ldots,d_{(5)}^2)&=\bigl(${ranked.map((p) => Number(fixed(p.d))).join(",")}\bigr)\\ (N_A,N_B)&=(${votesA},${k-votesA})\implies\hat y=\mathrm{${prediction}}\end{aligned}`,
       inputs: { samples: labeled(neighbors), q: [q.x, q.y], k },
       result: prediction,
     };
@@ -266,7 +266,7 @@ export function useWorkbench(
           "residual",
         ),
       ],
-      calculation: `ŷ = ${fixed(w, 4)}x ${b < 0 ? "−" : "+"} ${fixed(Math.abs(b), 4)}　·　MSE = ${fixed(mse, 4)}`,
+      calculation: String.raw`\begin{aligned}\hat y&\approx ${fixed(w,4)}x ${b<0?"-":"+"} ${fixed(Math.abs(b),4)}\\\operatorname{MSE}&\approx ${fixed(mse,4)}\end{aligned}`,
       inputs: { samples: coords(data) },
       result: `w=${fixed(w, 4)}  b=${fixed(b, 4)}  MSE=${fixed(mse, 4)}`,
     };
@@ -349,7 +349,7 @@ export function useWorkbench(
           "predict",
         ),
       ],
-      calculation: `T = ${rounds}　·　z = ${fixed(z, 3)}　·　p(B) = ${fixed(prob, 4)}　·　τ = ${fixed(threshold)}　→　${prediction}`,
+      calculation: String.raw`\begin{aligned}T&=${rounds},\quad z\approx ${fixed(z,3)}\\p(B\mid Q)&\approx ${fixed(prob,4)},\quad\tau=${fixed(threshold)}\\\hat y&=\mathrm{${prediction}}\end{aligned}`,
       inputs: { samples: labeled(classes), q: [q.x, q.y], threshold, rounds },
       result: `p(B)=${fixed(prob, 4)}  ${prediction}`,
     };
@@ -415,7 +415,7 @@ export function useWorkbench(
           "predict",
         ),
       ],
-      calculation: `G = ${fixed(tree.impurity, 4)}　→　(${root.left.data.length} × ${fixed(root.left.impurity, 3)} + ${root.right.data.length} × ${fixed(root.right.impurity, 3)}) / ${classes.length} ≈ ${fixed(root.score, 4)}　·　${route} → ${prediction}`,
+      calculation: String.raw`\begin{aligned}G(S)&\approx ${fixed(tree.impurity,4)}\\G_{\rm split}&\approx\frac{${root.left.data.length}\cdot ${fixed(root.left.impurity,3)}+${root.right.data.length}\cdot ${fixed(root.right.impurity,3)}}{${classes.length}}\approx ${fixed(root.score,4)}\\ &${route.replaceAll(" ≤ ", " \\le ").replaceAll("　→　"," \\land ")}\implies \hat y=\mathrm{${prediction}}\end{aligned}`,
       inputs: { samples: labeled(classes), q: [sample.x, sample.y] },
       result: prediction,
     };
@@ -505,12 +505,7 @@ export function useWorkbench(
                 "center",
               ),
       ),
-      calculation: index
-        ? `${result}　·　μA = (${fixed(state.centers[0].x)}, ${fixed(state.centers[0].y)})`
-        : t(
-            "样本尚未分组；第一次分配后即可计算 J。",
-            "J becomes available after the first assignment.",
-          ),
+      calculation: index ? String.raw`\begin{aligned}J&\approx ${result.slice(2)}\\ \boldsymbol{\mu}_A&\approx (${fixed(state.centers[0].x)},${fixed(state.centers[0].y)})\end{aligned}` : "",
       inputs: {
         samples: coords(points),
         centers: coords(centerSeeds.slice(0, k)),
@@ -592,7 +587,7 @@ export function useWorkbench(
         "axis",
       ),
     ],
-    calculation: `θ = ${fixed(actual, 2)}°　·　s² = ${fixed(pc.variance, 4)}　·　${t("保留方差", "Variance retained")} ${fixed(pc.ratio * 100, 2)}%`,
+    calculation: String.raw`\begin{aligned}\theta&\approx ${fixed(actual,2)}^\circ\\s^2&\approx ${fixed(pc.variance,4)}\\\frac{s^2}{\operatorname{tr}(\Sigma)}&\approx ${fixed(pc.ratio*100,2)}\%\end{aligned}`,
     inputs: { samples: coords(cloud), angle: actual },
     result: `s²=${fixed(pc.variance, 4)}  ${fixed(pc.ratio * 100, 2)}%`,
   };

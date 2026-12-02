@@ -1,6 +1,6 @@
 @1.1|算法解决什么问题|What makes an algorithm?
 扫描每颗球，只记住目前最小的数。最后一个记录就是答案。|Scan the balls and keep the smallest value seen so far. The last record is the answer.
-mᵢ = min(mᵢ₋₁, aᵢ)|m 是前缀最小值，i 是已扫描的位置。|m is the prefix minimum after position i.
+m_i=\min(m_{i-1},a_i)|m 是前缀最小值，i 是已扫描的位置。|m is the prefix minimum after position i.
 values = [8, 5, 7, 2]
 best = values[0]
 for value in values:
@@ -9,14 +9,14 @@ for value in values:
 
 @1.2|算法与计算资源|Algorithms as a technology
 把输入翻倍，比较两种增长速度。即使每次操作同样快，工作量也会分开。|Double the input and compare the work of two methods, assuming equal cost per operation.
-n², n log₂ n|每行依次是输入大小、平方工作量、对数线性工作量。|Each row shows size, quadratic work and linearithmic work.
+n^2,\qquad n\log_2 n|每行依次是输入大小、平方工作量、对数线性工作量。|Each row shows size, quadratic work and linearithmic work.
 from math import log2
 for n in (4, 8, 16, 32):
     print(n, n*n, int(n*log2(n)))
 
 @2.1|插入排序|Insertion sort
 为什么只向左找？取出 4 时，左边的 2、5、7 已经排好。把比 4 大的数依次右移，空位左侧首次出现不大于 4 的数时就能落位。|Why look left? The prefix 2, 5, 7 is sorted. Shift each larger value right until the gap follows a value no larger than 4.
-1 + ⋯ + (n−1) = n(n−1)/2|这里移动了 7 和 5，共 2 次。n 是球数，等式给出互异元素完全逆序时的总右移次数。|Here 7 and 5 shift once each. For n distinct balls in reverse order the sum counts every right shift.
+\sum_{i=1}^{n-1}i=\frac{n(n-1)}{2}|这里移动了 7 和 5，共 2 次。n 是球数，等式给出互异元素完全逆序时的总右移次数。|Here 7 and 5 shift once each. For n distinct balls in reverse order the sum counts every right shift.
 a = [2, 5, 7, 4]
 print(*a)
 for i in range(1, len(a)):
@@ -31,14 +31,14 @@ for i in range(1, len(a)):
 
 @2.2|怎样计算运行时间|Counting operations
 对长度相等的两行数分别数逆序对。插入排序中，每对对应一次右移。|Count inversions in two rows of equal length. Each inversion accounts for one insertion-sort shift.
-I = Σᵢ<ⱼ [aᵢ > aⱼ]|方括号在条件成立时取 1。|Brackets contribute one for a true comparison.
+I=\sum_{1\le i<j\le n}\mathbf{1}\{a_i>a_j\}|方括号在条件成立时取 1。|Brackets contribute one for a true comparison.
 for a in ([1,2,3,4], [4,3,2,1]):
     shifts = sum(x > y for i,x in enumerate(a) for y in a[i+1:])
     print(*a, '→', shifts)
 
 @2.3|分治与归并排序|Divide and conquer · merge sort
 从中间切开，两半各自排序，再从两个队首拿走较小值。每行是一次合并后的结果。|Split in half, sort each half and take the smaller front during merging. Each row is a completed merge.
-T(n) = 2T(n/2) + Θ(n)|两次子调用加上线性合并，适用于二等分。|For even splits there are two recursive calls and linear merge work.
+T(n)=2T(n/2)+\Theta(n)|两次子调用加上线性合并，适用于二等分。|For even splits there are two recursive calls and linear merge work.
 def sort(a):
     if len(a) < 2:
         return a
@@ -60,33 +60,33 @@ sort([6,2,5,1])
 
 @3.1|增长的上下界|Upper and lower growth bounds
 观察 n 增大时二次函数怎样夹在两个平方界之间。|Increase n and watch a quadratic sit between two bounding squares.
-n² ≤ n² + n ≤ 2n²|从 n=1 起两侧同时成立。|Both inequalities hold from n=1 onward.
+n^2\le n^2+n\le 2n^2,\quad n\ge1|从 \(n=1\) 起两侧同时成立。|Both inequalities hold from \(n=1\) onward.
 for n in (1,2,4,8):
     print(n*n, n*n+n, 2*n*n)
 
 @3.2|渐近记号的阈值|Thresholds in asymptotic notation
 寻找一个起点，从那里开始线性项被平方项吸收。|Find the threshold at which the square absorbs the linear term.
-n² + 4n ≤ 2n² ⇔ n ≥ 4 (n > 0)|每行给出 n 和界是否成立。|Each row gives n and whether the bound holds.
+n^2+4n\le2n^2\iff n\ge4,\quad n>0|每行给出 n 和界是否成立。|Each row gives n and whether the bound holds.
 for n in range(1,7):
     print(n, n*n+4*n, 2*n*n, n*n+4*n <= 2*n*n)
 
 @3.3|比较常见增长率|Comparing familiar growth rates
 每次把输入翻倍，分别读出对数、线性、平方和指数工作量。|Double the input and read logarithmic, linear, quadratic and exponential work.
-log₂ n, n, n², 2ⁿ|比较同一 n 下的四种计数。|Compare four costs at the same n.
+\log_2 n,\quad n,\quad n^2,\quad 2^n|比较同一 n 下的四种计数。|Compare four costs at the same n.
 from math import log2
 for n in (2,4,8,16):
     print(int(log2(n)), n, n*n, 2**n)
 
 @4.1|分块矩阵乘法|Block matrix multiplication
 把二阶矩阵看成四个标量块。每个输出位置累加一行与一列的对应乘积。|Treat each entry as a block of size one. Pair one row with one column to form an output.
-Cᵢⱼ = Σₖ AᵢₖBₖⱼ|每步展示一行结果。|Each step displays an output row.
+C_{ij}=\sum_k A_{ik}B_{kj}|每步展示一行结果。|Each step displays an output row.
 A, B = [[1,2],[3,4]], [[2,1],[0,3]]
 for row in A:
     print(*(sum(x*y for x,y in zip(row,col)) for col in zip(*B)))
 
 @4.2|Strassen 的七次乘法|Strassen multiplication
 预先加减矩阵块，只计算七个乘积，再重组输出行。|Add and subtract blocks before multiplying. Recombine seven products into the output rows.
-T(n) = 7T(n/2) + Θ(n²)|七个子问题取代经典分块的八个。|Seven recursive products replace eight classical ones.
+T(n)=7T(n/2)+\Theta(n^2)|七个子问题取代经典分块的八个。|Seven recursive products replace eight classical ones.
 a,b,c,d = 1,2,3,4
 e,f,g,h = 2,1,0,3
 p,q,r = (a+d)*(e+h), (c+d)*e, a*(f-h)
@@ -96,7 +96,7 @@ print(q+s, p-q+r+u)
 
 @4.3|代入法|Substitution for recurrences
 从基例开始展开递推，每次将算出的值与猜测的闭式比较。|Starting at the base, compare each recurrence value with the proposed closed form.
-T(2ᵏ) = 2ᵏ(k+1)|基例 T(1)=1，每层递推为 2T(n/2)+n。|Start at T(1)=1 and use 2T(n/2)+n.
+T(2^k)=2^k(k+1)|基例 \(T(1)=1\)，每层递推为 \(2T(n/2)+n\)。|Start at \(T(1)=1\) and use \(2T(n/2)+n\).
 value = 1
 for k in range(1,5):
     n = 2**k
@@ -105,7 +105,7 @@ for k in range(1,5):
 
 @4.4|递归树|Recursion trees
 沿树向下，节点数翻倍、单节点工作量减半。把同层的工作量相加。|Move down the tree. Node count doubles while work per node halves. Sum within a level.
-2ᵈ × n/2ᵈ = n|d 是深度。三列分别是节点数、单节点规模和层工作量。|d is depth. Read node count, node size and level cost.
+2^d\cdot\frac{n}{2^d}=n|d 是深度。三列分别是节点数、单节点规模和层工作量。|d is depth. Read node count, node size and level cost.
 for depth in range(4):
     count = 2**depth
     size = 8//count
@@ -113,13 +113,13 @@ for depth in range(4):
 
 @4.5|主方法|The master method
 给同一递归树换三种根节点成本，观察总成本集中在叶子、各层还是根。|Change the root cost and see whether the leaves, every level or the root dominate.
-T(n)=2T(n/2)+nᵖ|每行给出 p 以及从根到叶的逐层工作量。|Each row gives p followed by level costs from root to leaves.
+T(n)=2T(n/2)+n^p|每行给出 p 以及从根到叶的逐层工作量。|Each row gives p followed by level costs from root to leaves.
 for p in (0,1,2):
     print(p, '→', *(2**d*(8//2**d)**p for d in range(4)))
 
 @4.6*|连续主定理的证明直觉|Inside the continuous master theorem
 将不同深度的成本除以根成本。相邻层的比例固定时，可用几何级数控制总和。|Normalize level costs by root cost. A constant ratio lets a geometric sum bound the tree.
-Wᵈ/W₀ = (a/bᵖ)ᵈ|取 a=b=2、p=2，越深的层贡献越小。这是证明中的一个情形。|With a=b=2 and p=2 deeper levels contribute less, illustrating one proof case.
+\frac{W_d}{W_0}=\left(\frac{a}{b^p}\right)^d|取 \(a=b=2\)、\(p=2\)，越深的层贡献越小。这是证明中的一个情形。|With \(a=b=2\) and \(p=2\) deeper levels contribute less, illustrating one proof case.
 ratio = 2/2**2
 total = 0
 for d in range(5):
@@ -128,13 +128,13 @@ for d in range(5):
 
 @4.7*|不等分的递推|Akra–Bazzi recurrences
 把长度分成三分之一和三分之二，查看不同指数下两个子问题的归一化权重和。|Split into one third and two thirds. Compare the normalized weight sum for candidate exponents.
-(1/3)ᵖ + (2/3)ᵖ = 1|使权重守恒的 p 为 1；这是 Akra–Bazzi 法的特征方程。|The balancing exponent is one, the characteristic equation in Akra–Bazzi.
+\left(\frac13\right)^p+\left(\frac23\right)^p=1|使权重守恒的 p 为 1；这是 Akra–Bazzi 法的特征方程。|The balancing exponent is one, the characteristic equation in Akra–Bazzi.
 for p in (0,1,2,3):
     print(p, round((1/3)**p+(2/3)**p, 3))
 
 @5.1|雇用问题|The hiring problem
 候选人依次到来，只有创造新纪录的人被雇用。每次比较只需记住目前最高分。|Interview candidates in order. Hire only on a new record, keeping the best score so far.
-H = Σᵢ [sᵢ > max(previous)]|H 是总雇用次数，第一人总被雇用。|H counts hires, including the first candidate.
+H=1+\sum_{i=2}^{n}\mathbf{1}\!\left\{s_i>\max_{j<i}s_j\right\}|H 是总雇用次数，第一人总被雇用。|H counts hires, including the first candidate.
 best = hires = 0
 for score in (3,2,5,4,7):
     if score > best:
@@ -143,14 +143,14 @@ for score in (3,2,5,4,7):
 
 @5.2|指示随机变量|Indicator random variables
 枚举两枚公平硬币的四种结果，用 0 和 1 表示正面，再把它们相加。|Enumerate two fair tosses and add their zero-or-one indicators.
-E[X₁+X₂] = E[X₁]+E[X₂] = 1|每个结果的权重都是四分之一。|Each outcome has weight one quarter.
+\mathbb{E}[X_1+X_2]=\mathbb{E}[X_1]+\mathbb{E}[X_2]=1|每个结果的权重都是四分之一。|Each outcome has weight one quarter.
 from itertools import product
 for a,b in product((0,1), repeat=2):
     print(a,b,'→',a+b)
 
 @5.3|随机排列|Randomized algorithms · shuffling
 依次固定一个位置，从剩余位置均匀选一颗球交换。种子固定以便重放。|Fix one position at a time by swapping with a uniformly sampled remaining position. A seed makes the run replayable.
-P(π) = 1/n!|独立均匀选位置时，每种排列等可能。|Uniform independent choices give equally likely permutations.
+\Pr(\pi)=\frac1{n!}|独立均匀选位置时，每种排列等可能。|Uniform independent choices give equally likely permutations.
 from random import Random
 rng = Random(5)
 a = [1,2,3,4]
@@ -161,7 +161,7 @@ for i in range(len(a)):
 
 @5.4*|生日碰撞|Birthday collisions
 逐人加入，更新目前仍无人同生日的概率，再取补集得到碰撞概率。|Add one person at a time. Update the chance of no shared birthday, then take the complement.
-P(collision) = 1 − ∏ᵢ₌₀ⁿ⁻¹ (365−i)/365|假设生日独立且均匀，每步显示人数及碰撞概率。|Assume independent uniform birthdays. Read people and collision probability.
+\Pr(\mathrm{collision})=1-\prod_{i=0}^{n-1}\frac{365-i}{365}|假设生日独立且均匀，每步显示人数及碰撞概率。|Assume independent uniform birthdays. Read people and collision probability.
 distinct = 1
 for i in range(23):
     distinct *= (365-i)/365

@@ -1,12 +1,12 @@
 @26.1|分支并行与汇合|Fork–join parallelism
 计算分叉任务的总工作和最长依赖链。两个分支并行时，汇合必须等待较慢的一支。|Compare total work with the longest dependency chain. A join waits for the slower branch.
-T₁=a+b+c, T∞=max(a,b)+c|a、b 是并行分支耗时，c 是汇合耗时。|a and b are branch times and c is join time.
+T_1=a+b+c,\qquad T_\infty=\max(a,b)+c|a、b 是并行分支耗时，c 是汇合耗时。|a and b are branch times and c is join time.
 for a,b,c in [(2,2,1),(2,5,1),(5,5,1)]:
     print(a,b,'→',a+b+c,max(a,b)+c)
 
 @26.2|并行矩阵乘法|Parallel matrix multiplication
 同一批次中的输出位置互不写入对方的结果，各自读取一行和一列。|Independent output cells can be scheduled together. Each reads one row and one column.
-Cᵢⱼ=Σₖ AᵢₖBₖⱼ|本例依次列出可并行执行的独立任务。|The trace serializes independently schedulable tasks.
+C_{ij}=\sum_k A_{ik}B_{kj}|本例依次列出可并行执行的独立任务。|The trace serializes independently schedulable tasks.
 a,b = [[1,3],[2,4]],[[1,2],[3,4]]
 for i in range(2):
     for j in range(2):
@@ -14,7 +14,7 @@ for i in range(2):
 
 @26.3|并行归并排序|Parallel merge sort
 选择一侧中点，在另一侧二分定位，得到输出中的最终位置，两侧子任务可独立继续。|Split at one midpoint and binary-search its partner list. The two resulting merges write disjoint output intervals.
-out index = offset+i+j|i、j 分别是两列中应排在枢轴之前的个数。|i and j count preceding items in each list.
+i_{\mathrm{out}}=\mathrm{offset}+i+j|i、j 分别是两列中应排在枢轴之前的个数。|i and j count preceding items in each list.
 from bisect import bisect_left
 def merge(a,b,offset):
     if len(a)<len(b): a,b=b,a
@@ -28,7 +28,7 @@ merge([1,4,7],[2,3,8],0)
 
 @27.1|等待电梯的在线决策|An online waiting decision
 等待的成本随时间增加，走楼梯的代价固定。在事先不知道等待时长时，试试固定截止时间。|Waiting accumulates cost while walking has a fixed cost. Try a cutoff without knowing the arrival time.
-OPT(t)=min(t,B)|B 是立即步行的代价。每行比较实际等待、策略成本和事后最优。|B is walking cost. Compare arrival time, online cost and hindsight optimum.
+\operatorname{OPT}(t)=\min(t,B)|B 是立即步行的代价。每行比较实际等待、策略成本和事后最优。|B is walking cost. Compare arrival time, online cost and hindsight optimum.
 B = 5
 for t in (2,5,6,12):
     online = t if t<=B else B+B
@@ -36,7 +36,7 @@ for t in (2,5,6,12):
 
 @27.2|自调整搜索表|Maintaining a search list
 访问一个元素后把它移到最前面，观察重复请求变便宜。|Move the accessed item to the front and watch repeated accesses become cheaper.
-cost(x)=position(x)|位置从 1 开始计。|Position starts at one.
+\operatorname{cost}(x)=\operatorname{pos}(x)|位置从 1 开始计。|Position starts at one.
 items = list('ABCD')
 for x in 'DDCB':
     cost = items.index(x)+1
@@ -46,7 +46,7 @@ for x in 'DDCB':
 
 @27.3|在线缓存|Online caching
 缺页且缓存已满时淘汰最久未使用者，无需知道未来。|On a full-cache miss evict the least recently used item using only past accesses.
-miss=[page ∉ cache]|从最久到最近访问顺序显示缓存。|The cache runs from least to most recent.
+\mathrm{miss}=\mathbf{1}\{\mathrm{page}\notin\mathrm{cache}\}|从最久到最近访问顺序显示缓存。|The cache runs from least to most recent.
 cache = []
 for x in 'ABCACB':
     miss = x not in cache
@@ -57,7 +57,7 @@ for x in 'ABCACB':
 
 @28.1|解线性方程组|Solving linear systems
 消去第二行的首项，再回代求两个未知量。|Eliminate the first coefficient in row two, then back-substitute for both unknowns.
-row₂ ← row₂−(a₂₁/a₁₁)row₁|增广矩阵最后一列是方程右侧。|The augmented last column holds right-hand sides.
+R_2\gets R_2-\frac{a_{21}}{a_{11}}R_1|增广矩阵最后一列是方程右侧。|The augmented last column holds right-hand sides.
 r,s = [2,1,5],[4,3,11]
 print(*s)
 factor = s[0]/r[0]
@@ -68,7 +68,7 @@ print((r[2]-r[1]*y)/r[0],y)
 
 @28.2|矩阵求逆|Inverting matrices
 二阶矩阵的逆可以由行列式构造。逐行验证乘积为单位矩阵。|Build a two-by-two inverse from its determinant and verify the identity product row by row.
-A⁻¹=[[d,−b],[−c,a]]/(ad−bc)|行列式必须非零。|The determinant must be nonzero.
+A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix},\quad ad-bc\ne0|行列式必须非零。|The determinant must be nonzero.
 a,b,c,d=2,1,1,1
 det=a*d-b*c
 inv=[[d/det,-b/det],[-c/det,a/det]]
@@ -77,7 +77,7 @@ for row in ([a,b],[c,d]):
 
 @28.3|最小二乘近似|Least-squares approximation
 拟合穿过原点的直线，比较几个斜率下的残差平方和。|Fit a line through the origin. Compare squared residuals at several slopes.
-m*=Σxy/Σx²|m* 使观测值与预测值的平方误差和最小。|m* minimizes total squared prediction error.
+m^\star=\frac{\sum_i x_i y_i}{\sum_i x_i^2}|m* 使观测值与预测值的平方误差和最小。|m* minimizes total squared prediction error.
 points = [(1,2),(2,3),(3,7)]
 best=sum(x*y for x,y in points)/sum(x*x for x,y in points)
 for m in (1,best,3):
@@ -85,25 +85,25 @@ for m in (1,best,3):
 
 @29.1|线性规划的可行域|Linear program vertices
 在可行多边形的顶点比较目标值，寻找本例的最优顶点。|Evaluate a linear objective at feasible polygon vertices to find an optimal vertex.
-max 3x+2y, x+y≤4, x≤2|约束中还包括 x、y 非负。|Both variables must also be nonnegative.
+\max_{x,y\ge0}(3x+2y)\quad\text{s.t.}\quad x+y\le4,\ x\le2|约束中还包括 x、y 非负。|Both variables must also be nonnegative.
 for x,y in ((0,0),(2,0),(2,2),(0,4)):
     print(x,y,'→',3*x+2*y)
 
 @29.2|建立线性规划模型|Formulating a linear program
 两种产品消耗不同工时。把产量代入每道资源约束，判断生产方案是否可行。|Two products consume different resource hours. Substitute quantities to test a plan.
-2x+y≤6, x+2y≤6|每步显示产量与可行性。|Each step gives quantities and feasibility.
+2x+y\le6,\qquad x+2y\le6|每步显示产量与可行性。|Each step gives quantities and feasibility.
 for x,y in ((1,1),(2,2),(3,2),(0,4)):
     print(x,y,2*x+y<=6 and x+2*y<=6)
 
 @29.3|对偶界|Linear programming duality
 用非负价格给资源估值。一个可行解的收益等于对偶上界时，两者均最优。|Price resources with feasible dual prices. Equality between feasible profit and its upper bound certifies optimality.
-profit≤bᵀy|本例最大化 x+y，约束 x+y≤4，对偶价格取 1。|Maximize x+y under x+y≤4 with dual price one.
+\mathrm{profit}\le b^\mathsf{T}y|本例最大化 \(x+y\)，约束 \(x+y\le4\)，对偶价格取 1。|Maximize \(x+y\) under \(x+y\le4\) with dual price one.
 for x,y in ((0,0),(1,2),(2,2)):
     print(x+y,'≤',4)
 
 @30.1|多项式的表示|Polynomial representations
 同一组系数在多个横坐标求值，得到点值表示。霍纳法复用上一步的乘加。|Evaluate coefficients at several inputs to obtain a point-value representation. Horner evaluation reuses each partial value.
-v ← vx+aᵢ|从最高次系数向常数项处理。|Process coefficients from highest degree to constant.
+v\gets vx+a_i|从最高次系数向常数项处理。|Process coefficients from highest degree to constant.
 for x in (-1,0,1):
     v=0
     for c in [2,1,3]: v=v*x+c
@@ -111,7 +111,7 @@ for x in (-1,0,1):
 
 @30.2|离散傅里叶变换与 FFT|Discrete Fourier transform and FFT
 分离偶数与奇数下标的系数，用单位根把两个较小变换组合。|Separate even and odd indices, then combine the smaller transforms using roots of unity.
-Xₖ=Eₖ+ωᵏOₖ|长度为二的幂，本例采用负指数约定。|Length is a power of two, with the negative exponent convention.
+X_k=E_k+\omega^k O_k|长度为二的幂，本例采用负指数约定。|Length is a power of two, with the negative exponent convention.
 from cmath import exp,pi
 def fft(a):
     if len(a)==1: return a
@@ -123,14 +123,14 @@ for k,v in enumerate(fft([1,2,3,4])):
 
 @30.3|蝶形电路|FFT butterfly circuits
 每个蝶形单元共享一个加权乘积，将和与差写往两个出口。|A butterfly reuses one weighted product to produce a sum and a difference.
-(u,v)→(u+wv,u−wv)|本例取 w=1，显示两个独立蝶形的输入和输出。|Here w is one. Read inputs and outputs of independent butterflies.
+(u,v)\mapsto(u+wv,u-wv)|本例取 \(w=1\)，显示两个独立蝶形的输入和输出。|Here w is one. Read inputs and outputs of independent butterflies.
 for u,v in ((1,3),(2,4)):
     w=1
     print(u,v,'→',u+w*v,u-w*v)
 
 @31.1|整除与因子|Elementary number theory
 按从小到大试除，组成没有余数的因数对。|Test divisors and pair each exact divisor with its quotient.
-d∣n ⇔ n mod d=0|只需试到平方根即可枚举成对因数。|Testing through the square root suffices for divisor pairs.
+d\mid n\iff n\bmod d=0|只需试到平方根即可枚举成对因数。|Testing through the square root suffices for divisor pairs.
 from math import isqrt
 n=24
 for d in range(1,isqrt(n)+1):
@@ -138,7 +138,7 @@ for d in range(1,isqrt(n)+1):
 
 @31.2|欧几里得算法|Euclidean greatest common divisor
 把较大的数换成余数，直到余数为零。最后的非零数同时整除两个原数。|Replace the larger value by its remainder until the remainder vanishes. The last nonzero value divides both inputs.
-gcd(a,b)=gcd(b,a mod b)|余数严格减小。|Remainders strictly decrease.
+\gcd(a,b)=\gcd(b,a\bmod b)|余数严格减小。|Remainders strictly decrease.
 a,b=84,30
 while b:
     print(a,b,a%b)
@@ -147,27 +147,27 @@ print(a)
 
 @31.3|模运算|Modular arithmetic
 给每个整数找到模环上的代表。相差模数的数回到同一位置。|Map each integer to a representative. Values separated by the modulus land together.
-a≡b (mod m) ⇔ m∣(a−b)|示例包括负整数。|Negative integers are included.
+a\equiv b\pmod m\iff m\mid(a-b)|示例包括负整数。|Negative integers are included.
 for x in (-3,2,7,12):
     print(x,'→',x%5)
 
 @31.4|线性同余方程|Linear congruences
 枚举剩余类，找出乘以系数后落在目标位置的解。|Scan residues for values whose scaled position equals the target.
-ax≡b (mod m)|当 gcd(a,m) 整除 b 时有解。|Solutions exist when gcd(a,m) divides b.
+ax\equiv b\pmod m|当 \(\gcd(a,m)\) 整除 b 时有解。|Solutions exist when \(\gcd(a,m)\) divides b.
 a,b,m=4,2,6
 for x in range(m):
     print(x,a*x%m,(a*x-b)%m==0)
 
 @31.5|中国剩余定理|Chinese remainder theorem
 先满足第一个余数，每次增加其模数，检查第二个条件。|Satisfy the first residue, step by its modulus and test the second.
-x≡2 mod 3, x≡3 mod 5|两个互素模数给出模 15 的唯一解。|Coprime moduli give a unique solution modulo 15.
+x\equiv2\pmod3,\qquad x\equiv3\pmod5|两个互素模数给出模 15 的唯一解。|Coprime moduli give a unique solution modulo 15.
 for x in range(2,15,3):
     print(x,x%5)
     if x%5==3: break
 
 @31.6|快速模幂|Modular exponentiation
 逐位读取指数，用平方更新底数，遇到 1 位就累乘。|Read exponent bits. Square the base and multiply the accumulator for each set bit.
-a²ᵏ=(aᵏ)²|每一步都取模，控制中间数的大小。|Reduce after each multiplication to bound intermediates.
+a^{2k}=(a^k)^2|每一步都取模，控制中间数的大小。|Reduce after each multiplication to bound intermediates.
 a,e,m,result=3,13,17,1
 while e:
     if e%2: result=result*a%m
@@ -176,7 +176,7 @@ while e:
 
 @31.7|RSA 的数论例子|RSA arithmetic example
 用两个小素数演示公开指数与逆指数的模幂关系。|Two small primes illustrate modular powering with a public exponent and its inverse.
-ed≡1 mod φ(n)|n=33，φ(n)=20。本例只用于手算教材关系。|n=33 and its totient is 20, small enough for a hand calculation.
+ed\equiv1\pmod{\varphi(n)}|\(n=33\)，\(\varphi(n)=20\)。本例只用于手算教材关系。|\(n=33\) and its totient is 20, small enough for a hand calculation.
 n,e,d=33,3,7
 message=4
 cipher=pow(message,e,n)
@@ -185,7 +185,7 @@ print(cipher,'→',pow(cipher,d,n))
 
 @31.8*|素性测试|Primality testing
 试一个 Miller–Rabin 底数，将 n−1 的奇因子作为首个指数，再逐次平方。|Try a Miller–Rabin base. Start with the odd factor of n−1 and square repeatedly.
-n−1=2ˢd|若初值不是 1 且始终未遇到 −1，这个底数证明 n 为合数。|If the initial value is not one and minus one never appears, this base proves compositeness.
+n-1=2^s d,\quad d\equiv1\pmod2|若初值不是 1 且始终未遇到 −1，这个底数证明 n 为合数。|If the initial value is not one and minus one never appears, this base proves compositeness.
 n,a=65,2
 s,d=0,n-1
 while d%2==0: s,d=s+1,d//2
@@ -197,7 +197,7 @@ for _ in range(s-1):
 
 @32.1|朴素字符串匹配|Naive string matching
 在文本的每个可行起点对齐模式串，逐个比较窗口。|Align the pattern at every possible starting position and compare windows.
-shifts=n−m+1|n 与 m 分别是文本与模式长度。|n and m are text and pattern lengths.
+N_{\mathrm{shifts}}=n-m+1|n 与 m 分别是文本与模式长度。|n and m are text and pattern lengths.
 text,pattern='ABABA','ABA'
 for i in range(len(text)-len(pattern)+1):
     window=text[i:i+len(pattern)]
@@ -205,7 +205,7 @@ for i in range(len(text)-len(pattern)+1):
 
 @32.2|Rabin–Karp 滚动散列|Rabin–Karp matching
 移动窗口时减去旧首位，加入新末位。散列相等后再核对完整窗口。|Remove the old leading digit and append the next digit. Verify full windows after hash matches.
-h′=((h−old·10ᵐ⁻¹)·10+new) mod q|示例为十进制数字串。|The example uses decimal digit strings.
+h'=\bigl(10(h-d_{\mathrm{old}}10^{m-1})+d_{\mathrm{new}}\bigr)\bmod q|示例为十进制数字串。|The example uses decimal digit strings.
 text,p,q='31415926','15',7
 m=len(p)
 h=int(text[:m])%q
@@ -215,7 +215,7 @@ for i in range(len(text)-m+1):
 
 @32.3|有限自动机匹配|Finite-automaton matching
 状态表示已经匹配的最长前缀长度。新字符到达时，保留仍是模式前缀的最长后缀。|State counts the longest matched prefix. On each character keep the longest suffix still matching a pattern prefix.
-q′=max{k : P[:k] suffix of P[:q]+c}|状态达到模式长度时出现一次匹配。|Reaching the full pattern length signals a match.
+q'=\max\{k:P[0:k]\text{ is a suffix of }P[0:q]c\}|状态达到模式长度时出现一次匹配。|Reaching the full pattern length signals a match.
 p,q='ABA',0
 for c in 'ABABA':
     s=p[:q]+c
@@ -224,7 +224,7 @@ for c in 'ABABA':
 
 @32.4*|Knuth–Morris–Pratt 匹配|Knuth–Morris–Pratt matching
 失配时根据前缀表回退模式指针，文本指针继续向前。|On a mismatch fall back through prefix lengths while the text pointer moves forward.
-q ← π[q−1]|π 记录相同前后缀的最长真前缀长度。|π stores the longest proper prefix that is also a suffix.
+q\gets\pi[q-1]|π 记录相同前后缀的最长真前缀长度。|π stores the longest proper prefix that is also a suffix.
 p='ABAB'
 pi=[0]*len(p)
 for i in range(1,len(p)):
@@ -240,14 +240,14 @@ for c in 'ABAABAB':
 
 @32.5|后缀数组|Suffix arrays
 把每个后缀按字典序排列，记录起始下标。拥有同一前缀的后缀相邻。|Sort suffixes lexicographically and record starting indices. Shared prefixes form contiguous blocks.
-SA[k]=start of kth suffix|本例直接对短串的后缀排序。|This small example sorts full suffix strings.
+\operatorname{SA}[k]=\operatorname{start}(\mathrm{suffix}_{(k)})|本例直接对短串的后缀排序。|This small example sorts full suffix strings.
 s='banana'
 for i in sorted(range(len(s)),key=lambda i:s[i:]):
     print(i,s[i:])
 
 @33.1|聚类|Clustering
 把一维点分给最近中心，再按所属点重算均值。观察两个中心逐步稳定。|Assign points to the nearest center, then recompute each center as a mean. Watch them settle.
-μⱼ=Σₓ∈Cⱼ x / count(Cⱼ)|本例两个簇均非空。|Both clusters remain nonempty in this example.
+\boldsymbol{\mu}_j=\frac{1}{\lvert C_j\rvert}\sum_{\boldsymbol{x}\in C_j}\boldsymbol{x}|本例两个簇均非空。|Both clusters remain nonempty in this example.
 a,c=[1,2,3,8,9],[1,3]
 for _ in range(3):
     groups=[[],[]]
@@ -257,7 +257,7 @@ for _ in range(3):
 
 @33.2|乘性权重|Multiplicative weights
 每轮降低判断错误者的权重。归一化后，较可靠者在下一次预测中占比更高。|Penalize incorrect experts each round. Normalizing gives reliable experts more influence next time.
-wᵢ ← wᵢ(1−η)ˡⁱ|损失 l 为 0 或 1，η=0.5。|Loss l is zero or one and η is one half.
+w_i\gets w_i(1-\eta)^{\ell_i}|损失 l 为 0 或 1，\(\eta=0.5\)。|Loss l is zero or one and η is one half.
 w=[1.,1.,1.]
 for losses in [(0,1,0),(1,1,0),(0,0,1)]:
     w=[v*.5**loss for v,loss in zip(w,losses)]
@@ -266,7 +266,7 @@ for losses in [(0,1,0),(1,1,0),(0,0,1)]:
 
 @33.3|梯度下降|Gradient descent
 从右侧出发，按斜率的反方向向抛物线最低点移动。|Start on the right and move against the slope toward the bottom of a parabola.
-x′=x−η·2x|目标函数 f(x)=x²，步长 η=0.25。|The objective is f(x)=x² with learning rate one quarter.
+x'\gets x-2\eta x|目标函数 \(f(x)=x^2\)，步长 \(\eta=0.25\)。|The objective is \(f(x)=x^2\) with learning rate one quarter.
 x=4.
 for _ in range(5):
     print(x,x*x)
@@ -274,13 +274,13 @@ for _ in range(5):
 
 @34.1|多项式时间|Polynomial time
 比较验证所有无序点对和枚举所有子集需要的候选数量。|Compare the number of unordered pairs against the number of possible subsets.
-pairs=n(n−1)/2, subsets=2ⁿ|同样增加一个输入，计数的增长方式不同。|Adding one input changes these counts at different rates.
+\binom{n}{2}=\frac{n(n-1)}{2},\qquad 2^n|同样增加一个输入，计数的增长方式不同。|Adding one input changes these counts at different rates.
 for n in (2,4,8,16):
     print(n,n*(n-1)//2,2**n)
 
 @34.2|多项式时间验证|Polynomial-time verification
 给出一组候选顶点，逐条核对每条边是否有端点被选中。|Given a candidate vertex cover, check each edge for a selected endpoint.
-∀(u,v)∈E : u∈C or v∈C|找到候选与核对候选是两个不同的工作量问题。|Finding a certificate and checking it have distinct costs.
+\forall(u,v)\in E,\quad u\in C\lor v\in C|找到候选与核对候选是两个不同的工作量问题。|Finding a certificate and checking it have distinct costs.
 cover={'B','C'}
 edges=[('A','B'),('B','D'),('C','D')]
 for u,v in edges:
@@ -288,7 +288,7 @@ for u,v in edges:
 
 @34.3|多项式归约|Polynomial reductions
 将团问题的图取补图。在原图中两两相连的顶点，在补图中恰好两两不相邻。|Complement a graph. Pairwise adjacent vertices in the original are pairwise nonadjacent in the complement.
-clique(G,k) ⇔ independent(complement(G),k)|k 和顶点集合在变换中保持一致。|k and the vertex set carry over.
+\operatorname{Clique}(G,k)\iff\operatorname{IndependentSet}(\overline G,k)|k 和顶点集合在变换中保持一致。|k and the vertex set carry over.
 from itertools import combinations
 edges={('A','B'),('A','C'),('B','C')}
 for pair in combinations('ABCD',2):
@@ -296,7 +296,7 @@ for pair in combinations('ABCD',2):
 
 @34.4|构造 NP 完全性证明|Building an NP-completeness proof
 用独立集到顶点覆盖的归约检验一个候选集合和它的补集；再枚举全部候选验证双向关系。|Test the independent-set to vertex-cover reduction on every candidate and its complement for this graph.
-I independent ⇔ V∖I covers E|证明还需要多项式构造及目标问题属于 NP。|A full proof also needs polynomial construction and membership in NP.
+I\text{ independent}\iff V\setminus I\text{ covers }E|证明还需要多项式构造及目标问题属于 NP。|A full proof also needs polynomial construction and membership in NP.
 from itertools import combinations
 V=set('ABC')
 E=[{'A','B'},{'B','C'}]
@@ -306,7 +306,7 @@ for pair in combinations(sorted(V),2):
 
 @34.5|NP 完全问题的例子|NP-complete problems
 枚举小实例的子集和，验证是否存在总和恰好等于目标的证书。|Enumerate subset sums in a tiny instance and check for a certificate matching the target.
-Σᵢ∈S aᵢ=t|每个元素有选与不选两种可能。|Each element can be included or omitted.
+\sum_{i\in S}a_i=t|每个元素有选与不选两种可能。|Each element can be included or omitted.
 from itertools import combinations
 a,t=[2,5,8],7
 for k in range(len(a)+1):
@@ -315,7 +315,7 @@ for k in range(len(a)+1):
 
 @35.1|近似顶点覆盖|Approximate vertex cover
 选一条尚未覆盖的边，把两端都收入解，再去掉所有已覆盖边。|Choose an uncovered edge, include both endpoints and discard the edges now covered.
-size(C) ≤ 2·OPT|选中的边互不共享端点，最优解至少要为每条边付一个点。|Chosen edges are disjoint, so each costs the optimum at least one vertex.
+\lvert C\rvert\le2\operatorname{OPT}|选中的边互不共享端点，最优解至少要为每条边付一个点。|Chosen edges are disjoint, so each costs the optimum at least one vertex.
 graph=[(1,2),(2,3),(3,4),(4,5)]
 edges=graph.copy()
 cover=[]
@@ -327,7 +327,7 @@ while edges:
 
 @35.2|度量旅行商近似|Metric traveling-salesperson approximation
 从一棵最小生成树作先序游走，第一次看到顶点就加入路线，最后回到起点。|Traverse a minimum spanning tree in preorder, shortcut repeat visits and return to the start.
-tour ≤ 2·MST ≤ 2·OPT|三角不等式保证抄近路不会更长。|The triangle inequality ensures shortcuts do not increase cost.
+w(\mathrm{tour})\le2w(\mathrm{MST})\le2\operatorname{OPT}|三角不等式保证抄近路不会更长。|The triangle inequality ensures shortcuts do not increase cost.
 points=[(0,0),(1,0),(1,1),(0,1)]
 tree={0:[1,3],1:[2],2:[],3:[]}
 path=[]
@@ -340,7 +340,7 @@ print(*path,0)
 
 @35.3|贪心集合覆盖|Greedy set cover
 每轮选覆盖最多尚未覆盖元素的集合，再更新剩余目标。|Pick the set covering the most still-uncovered elements, then update what remains.
-gain(S)=count(S∩uncovered)|这里每个集合的代价相同。|All sets have equal cost here.
+\operatorname{gain}(S)=\lvert S\cap U_{\mathrm{uncovered}}\rvert|这里每个集合的代价相同。|All sets have equal cost here.
 sets=[{1,2,3},{2,4},{3,5},{4,5}]
 left=set.union(*sets)
 while left:
@@ -350,7 +350,7 @@ while left:
 
 @35.4|随机化与线性规划取整|Randomization and LP rounding
 把顶点覆盖的分数解按一半阈值取整；每条边至少一端达到阈值。|Round a fractional vertex cover at one half. Every edge has at least one endpoint reaching the threshold.
-xᵤ+xᵥ≥1 ⇒ max(xᵤ,xᵥ)≥½|这个例子展示本节的线性规划取整方法。|This example illustrates the LP rounding approach in this section.
+x_u+x_v\ge1\implies\max(x_u,x_v)\ge\tfrac12|这个例子展示本节的线性规划取整方法。|This example illustrates the LP rounding approach in this section.
 edges=[('A','B'),('B','C'),('A','C')]
 fraction={'A':.5,'B':.5,'C':.5}
 assert all(fraction[u]+fraction[v]>=1 for u,v in edges)
@@ -361,7 +361,7 @@ for u,x in fraction.items():
 
 @35.5|近似子集和|Approximate subset sum
 合并选与不选产生的和，丢掉超目标的结果，再修剪彼此过近的值。|Merge sums with and without the new item, discard over-target values and trim nearly equal sums.
-keep y if y>(1+δ)·last|δ 越小，保留的候选越多。|Smaller δ keeps more candidates.
+y>(1+\delta)y_{\mathrm{last}}|δ 越小，保留的候选越多。|Smaller δ keeps more candidates.
 values,target,delta=[10,11,14,18],32,.08
 sums=[0]
 for x in values:
@@ -373,7 +373,7 @@ for x in values:
 
 @28.3-cholesky|Cholesky 分解|Cholesky factorization
 利用对称正定矩阵的结构，逐列构造下三角矩阵。把它与转置相乘即可复原输入。|Build a lower triangular factor of a symmetric positive-definite matrix. Multiplying by its transpose recovers the input.
-A=LLᵀ|对角线取正平方根。|Take the positive square root on the diagonal.
+A=LL^\mathsf{T}|对角线取正平方根。|Take the positive square root on the diagonal.
 from math import sqrt
 A=[[4,2],[2,5]]
 L=[[0.,0.],[0.,0.]]
@@ -385,7 +385,7 @@ for i in range(2):
 
 @35.4-random|随机赋值与 MAX-3-CNF|Random assignment for MAX-3-CNF
 枚举一个含三个不同变量的子句的所有等概率赋值。仅一组赋值使三个文字全为假。|Enumerate equally likely assignments to a clause with three distinct variables. Only one falsifies every literal.
-P(satisfied)=1−(1/2)³=7/8|多个这种子句的期望满足数通过期望的线性性相加。|Linearity of expectation adds these probabilities across clauses.
+\Pr(\mathrm{satisfied})=1-\left(\tfrac12\right)^3=\tfrac78|多个这种子句的期望满足数通过期望的线性性相加。|Linearity of expectation adds these probabilities across clauses.
 from itertools import product
 hits = 0
 for a,b,c in product((0,1),repeat=3):

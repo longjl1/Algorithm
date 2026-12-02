@@ -1,0 +1,20 @@
+.lab-math {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.25em 0.1em 0.4em;
+  font-size: clamp(1rem, 2.1vw, 1.45rem);
+  color: var(--brand);
+}
+.lab-math .katex-display {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+}
+.lab-math .katex-display > .katex {
+  text-align: left;
+}
+.ml-calculation .lab-math,
+.math-notes .lab-math {
+  font-size: 1rem;
+  color: inherit;
+}

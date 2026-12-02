@@ -1,141 +1,141 @@
-1.1	Θ(n)	求 n 个数的最小值需 n−1 次比较。	Finding the minimum of n items takes n−1 comparisons.
-1.2	Θ(n²) · Θ(n log n)	这里比较两种假设的工作量随输入规模 n 的增长。	The example compares two hypothetical workloads at input size n.
-2.1	Θ(n + I)	I 为逆序对数。已排序时 Θ(n)，逆序时 Θ(n²)。	I counts inversions. Sorted input takes Θ(n), reverse order Θ(n²).
-2.2	Θ(n²)	直接枚举 n 个元素中的所有下标对。	Directly testing all pairs of n positions takes quadratic time.
-2.3	Θ(n log n)	每层合并 n 个元素，总计对数层。	Merge n items per level across logarithmically many levels.
-3.1	Θ(n²)	被分析的函数为 n²+n；n 是问题规模。	The modeled cost n²+n grows quadratically in problem size n.
-3.2	Θ(n²)	被比较的工作量 n²+4n 从 n≥4 起受 2n² 控制。	The modeled work n²+4n is at most 2n² from n=4 onward.
-3.3	Θ(log n), Θ(n), Θ(n²), Θ(2ⁿ)	四种模型按输入大小 n 比较。	Four growth models evaluated at the same input size n.
-4.1	Θ(n³)	经典乘法计算 n² 个结果，每项累加 n 次。	Classical multiplication performs n contributions per cell of an n×n output.
-4.2	Θ(n^log₂7)	递归推广到 n 阶方阵时，每层把各维二等分并执行七次子乘法。	Recursing on n×n matrices gives seven half-size products at each split.
-4.3	Θ(n log n)	分析的是递推 T(n)=2T(n/2)+n。	This bound solves the modeled recurrence T(n)=2T(n/2)+n.
-4.4	Θ(n log n)	递归树每层总工作量 n，共 Θ(log n) 层。	The recursion tree does n work on each of Θ(log n) levels.
-4.5	Θ(n) · Θ(n log n) · Θ(n²)	分别对应示例中 p=0、1、2 的三个递推。	The three recurrences use p=0, 1 and 2 respectively.
-4.6	Θ(n²)	示例递推的根成本为 n²，各层工作量按 1/2 衰减。	The illustrated recurrence has root cost n² and each level costs half as much.
-4.7	Θ(n)	仅当额外分割工作为常数时，T(n)=T(n/3)+T(2n/3)+Θ(1) 的解为线性。	With constant split work the illustrated fractions give T(n)=T(n/3)+T(2n/3)+Θ(1), hence linear time.
-5.1	Θ(n)	面试 n 人需要线性扫描；雇用次数另行统计。	Interviewing n candidates requires a scan; hires are counted separately.
-5.2	Θ(k·2ᵏ)	枚举 k 枚硬币的所有结果并逐位求和。	Enumerating and summing all outcomes of k coin tosses costs k per outcome.
-5.3	Θ(n)	每个位置做一次均匀抽样和常数次交换。	One uniform index selection and constant swap work per position.
-5.4	Θ(n)	逐人更新 n 次概率乘积。	Update the probability product once for each of n people.
-6.1	Θ(n)	扫描数组表示的堆；单次父子索引为 Θ(1)。	Scanning the heap takes linear time; a child index takes Θ(1).
-6.2	O(log n)	一颗球最多下沉二叉堆的高度。	One item descends at most the height of a binary heap.
-6.3	Θ(n)	自底向上建堆；大多数节点靠近叶子。	Bottom-up construction is linear because most nodes lie near leaves.
-6.4	Θ(n log n)	最坏情况。先线性建堆，再取出 n 个元素。	Worst case for building a heap and extracting all n items.
-6.5	O(log n)	二叉堆中单次插入或取顶；查看堆顶 Θ(1)。	Per insertion or extraction in a binary heap. Peeking takes Θ(1).
-7.1	Θ(n)	当前演示是一次划分。完整快速排序平均 Θ(n log n)，最坏 Θ(n²)。	One partition of n keys. Full quicksort averages Θ(n log n) for random permutations and has quadratic worst case.
-7.2	Θ(n log n) · Θ(n²)	分别为平衡划分与持续极端划分的排序成本。	Sorting costs for balanced splits and repeated extreme splits.
-7.3	期望 / expected Θ(n log n)	均匀选择枢轴且键互异；最坏 Θ(n²)。	Uniform random pivots on distinct keys; worst case Θ(n²).
-7.4	Θ(n log n)	互异键随机快速排序的期望比较总数。	Expected total comparisons in randomized quicksort on distinct keys.
-8.1	Ω(n log n)	比较排序的最坏情形下界，假设 n 个键互异。	Worst-case lower bound for comparison sorting on n distinct keys.
-8.2	Θ(n + k)	n 个整数键，取值域大小为 k。	n integer keys from a range of size k.
-8.3	Θ(d(n + b))	d 个数位，每位用 b 个桶稳定分配。	d stable digit passes with b buckets per pass.
-8.4	O(n log n + k)	本例 k 桶、桶内调用排序；均匀分布且 k≈n 时预期 Θ(n)。	This version sorts within k buckets. Uniform input with k≈n gives expected Θ(n).
-9.1	Θ(n)	成对处理 n 个值，同时维护极小和极大。	Scan n values in pairs to find both extrema.
-9.2	期望 / expected Θ(n)	随机枢轴选择第 k 小；最坏 Θ(n²)。	Randomized rank selection has quadratic worst case.
-9.3	Θ(n)	五个一组选择枢轴，最坏情形仍为线性。	Groups of five guarantee linear worst-case selection.
-10.1	Θ(1)	单次栈弹出或双端队列出队；依次取完 n 项为 Θ(n)。	One end-pop or deque removal; draining n items takes Θ(n).
-10.1-stack	摊还 / amortized Θ(1)	Python 列表末端入栈或出栈的单次摊还成本。	Amortized cost per push or pop at the end of a Python list.
-10.1-queue	Θ(1)	双端队列末端插入或首端弹出。	Append or pop from the ends of a deque.
-10.2	Θ(n)	从表头沿后继指针遍历 n 个节点。	Following all successor links visits n nodes.
-10.3	Θ(n)	遍历 n 个树节点和 n−1 条父子边。	Visit n tree vertices and n−1 parent–child edges.
-11.1	Θ(1)	直接寻址单次读写，初始化 m 个槽需要 Θ(m)。	One direct lookup or update; initializing m slots takes Θ(m).
-11.2	期望 / expected O(1 + α)	均匀散列时链式查找，α=n/m；最坏 Θ(n)。	Chained lookup under uniform hashing, α=n/m; worst case Θ(n).
-11.3	Θ(1)	单个机器字整数的一次取模散列。	One remainder hash for a machine-word integer.
-11.4	O(m)	最坏探测 m 个槽，要求插入时还有空槽。	Up to m probes for insertion into a table with a free slot.
-11.5	O(m)	单次线性探测最坏需扫描整张 m 槽表。	A linear probe can scan all m slots in the worst case.
-12.1	Θ(n)	中序遍历每个节点一次。	Inorder traversal visits every node once.
-12.2	O(h)	查找沿高度 h 的一条路径。平衡树 O(log n)，退化时 O(n)。	Search follows one path of height h: logarithmic when balanced, linear when skewed.
-12.3	O(h)	定位并更新树节点；演示中用于核对的完整中序遍历另需 Θ(n)。	Locating and updating a node takes O(h); the verification traversal adds Θ(n).
-12.3-successor	O(h)	沿右子树的左链寻找后继。	Follow the left spine of the right subtree to find the successor.
-13.1	Θ(n)	完整验证红黑性质可后序遍历 n 个节点，同时比较子树黑高。	A full invariant check compares subtree black heights in one postorder traversal.
-13.2	Θ(1)	一次旋转只修改局部连接。	A rotation changes a constant number of local links.
-13.3	O(log n)	完整插入修复的最坏成本；画出的单次变色为 Θ(1)。	Full insertion fix-up in the worst case; the recoloring shown takes Θ(1).
-13.4	O(log n)	完整删除修复的最坏成本；图中展示其中一次局部修复。	Worst case for the entire deletion fix-up; the diagram isolates one case.
-14.1	Θ(n²)	为每种长度尝试所有第一刀。	Try every first cut for every rod length up to n.
-14.2	Θ(n³)	n 个矩阵产生平方个区间，每个区间尝试线性个分割。	Quadratically many intervals of n matrices, with up to n split points each.
-14.3	Θ(n)	有缓存的 Fibonacci 递推只计算 n+1 个状态，按算术操作计。	Memoized Fibonacci evaluates n+1 states, counting arithmetic operations.
-14.4	Θ(mn)	两个串的长度为 m、n，每个前缀对计算一次。	One cell per prefix pair of strings of lengths m and n.
-14.5	Θ(n³)	n 个键的每个区间尝试所有候选根。	Try every possible root for each interval of n keys.
-15.1	O(n log n)	先按结束时间排序；若输入已有序，选择阶段 Θ(n)。	Sort by finish time; selection alone takes Θ(n) on sorted input.
-15.2	O(nk)	动态规划为每个金额试 k 种面额，最大金额 n。	The dynamic program checks k denominations per amount up to n.
-15.3	O(n log n)	优先队列依次合并 n 个符号，进行 n−1 次合并。	Merge n symbols with n−1 priority-queue merges.
-15.4	O(kn² + nk log k)	演示按未来请求扫描：n 次访问、容量 k；逐出时检查至多 k 个候选。	The demo scans future requests for up to k candidates and sorts the cache on eviction, over n requests.
-16.1	摊还 / amortized Θ(1)	按位翻转计，n 次递增共 Θ(n)，单次最坏 O(log n)。	Counting bit flips, n increments cost Θ(n) total and one can cost O(log n).
-16.2	摊还 / amortized Θ(1)	每个栈元素只入栈、出栈各一次。	Each element is pushed and popped at most once.
-16.3	摊还 / amortized Θ(1)	用势能计算每次栈操作的摊还成本。	Potential analysis bounds each amortized stack operation by a constant.
-16.4	摊还 / amortized Θ(1)	追加时容量翻倍；一次扩容复制 Θ(n) 个元素。	Doubling yields constant amortized appends; one resize copies Θ(n) items.
-17.1	O(h)	顺序选择沿一条树路径；平衡树高度 h=O(log n)。	Order-statistic select follows one path; a balanced tree has logarithmic height.
-17.2	O(h)	更新叶子的祖先，单节点的大小重算为 Θ(1)。	Update h ancestors with constant size recomputation per node.
-17.3	O(h)	利用子树最大端点沿一条路径搜索；平衡时 h=O(log n)。	Search one path using subtree maxima; a balanced tree has logarithmic height.
-18.1	O(log t)	在一个含 O(t) 个键的节点内二分定位孩子。	Binary search among O(t) separators in a single node.
-18.2	O(t logₜ n)	最小度数 t；完整插入沿 O(logₜ n) 层，每层最多移动 O(t) 个键。	Full insertion visits O(logₜ n) levels and moves up to O(t) keys per level.
-18.3	O(t logₜ n)	完整删除沿树高下降；本例的一次合并需 O(t) 次键移动。	Full deletion descends the tree; one merge moves O(t) keys.
-19.1	Θ(n)	演示用代表元数组，合并时重写所有 n 项。	The representative-array example rewrites all n entries on union.
-19.2	O(n log n)	按大小合并 n 个成员的代表元更新总数；单个成员最多更新 log₂ n 次。	Total representative updates under weighted union; a member changes at most log₂ n times.
-19.3	O(log n)	按大小合并且未压缩路径时，一次查根的最坏成本。	Worst-case find under union by size without path compression.
-19.4	摊还 / amortized O(α(n))	同时按秩合并并压缩路径时的每次操作界。本例单独展示压缩。	Per operation using both union by rank and path compression. The demo isolates compression.
-20.1	Θ(V² + E)	先将每个邻接行转为集合，再逐行输出 V×V 个矩阵元素。	Build neighbor sets in O(E+V), then fill V² adjacency entries.
-20.2	O(V + E)	从起点出发，每个可达顶点入队一次，每条可达出边检查一次。	Each reachable vertex enters a frontier once and each reachable outgoing edge is scanned once.
-20.3	O(V + E)	邻接表 DFS 的遍历成本。演示为展示路径复制列表，最坏另加 O(V²)。	Adjacency-list DFS traversal. Copying paths for this demo can add O(V²).
-20.4	O(V² + E)	此例每步扫描剩余依赖并删除已处理点。入度计数与队列可降至 O(V+E)。	This version scans remaining dependency sets after each removal. Indegree counters and a queue give O(V+E).
-20.5	O(V + E)	邻接表转置后，指定起点的两次可达搜索和交集为线性。全图分量可用 Kosaraju 两趟 DFS 在线性时间得到。	Linear for transpose, two searches and intersection at one seed. Two-pass Kosaraju also finds all components in linear time.
-21.1	O(VE)	每加入一个顶点就重新扫描全部 E 条边寻找跨割轻边。	Rescan all E edges for a crossing minimum each time a vertex joins.
-21.2	O(E log E + V²)	先排序边。此例每次成功合并重写 V 个代表元；标准并查集优化后为 O(E log E)。	Sort edges, then rewrite V representatives per successful merge. Standard union–find gives O(E log E).
-21.2-prim	O(VE)	连通图中每轮重扫全部边。邻接表配合二叉堆为 O((V+E) log V)。	Rescan every edge per round on a connected graph. Adjacency lists with a binary heap give O((V+E) log V).
-22.1	O(VE)	Bellman–Ford 最多做 V−1 轮松弛，每轮扫描 E 条边。	Bellman–Ford scans all E edges on each of at most V−1 passes.
-22.2	Θ(V + E)	按拓扑序处理所有顶点和边。若需要先求拓扑序，也只增加线性时间。	Process every vertex and edge in topological order. Computing that order also takes linear time.
-22.3	O(V² + E)	非负边权，演示线性扫描未确定顶点。二叉堆配合邻接表可达 O((V+E) log V)。	Weights are nonnegative. The demo scans unsettled vertices; a binary heap with adjacency lists gives O((V+E) log V).
-22.4	O(VE)	把每个约束视为一条边，以零初始化所有变量，最多做 V−1 轮扫描。	Initialize all potentials to zero and scan E constraints for up to V−1 passes.
-22.5	Θ(k)	本例逐一核对 k 条经一个中转点的候选路线，每条用常数次运算。	Check k candidate two-edge routes with constant arithmetic per route.
-23.1	Θ(V³)	一次最小加法矩阵乘积含 V² 个输出，每个尝试 V 个中转点。	One min-plus product tries V intermediates for each of V² entries.
-23.2	Θ(V³)	三层循环分别选择中转点、起点和终点。	Three loops select the intermediate, source and destination.
-23.3	Θ(E)	给定势能的重赋权阶段。完整 Johnson 配合二叉堆为 O(V(V+E) log V)。	Reweighting given potentials. Full Johnson with binary-heap Dijkstra costs O(V(V+E) log V).
-24.1	Θ(L)	沿给定的不相交路径找瓶颈，L 是这些路径的边数总和。	Find bottlenecks on the given disjoint paths; L is their total edge count.
-24.2	O(VE²)	本例用 BFS 选最少边的增广路，即 Edmonds–Karp。邻接表每次搜索 O(V+E)。	BFS chooses shortest augmenting paths (Edmonds–Karp). One adjacency-list search costs O(V+E).
-24.3	O(Eᵏ · k)	此例枚举至多 k 对候选并检查端点，k=2。一般二分图匹配可用增广路求解。	This tiny example enumerates candidates of up to k edges (k=2) and checks endpoints. General matching uses augmenting paths.
-25.1	O(LE)	左侧 L 个点各尝试一次增广，每次用访问标记限制重复搜索。	One augmenting search for each of L left vertices; visited marks bound a search by O(E).
-25.2	O(n²)	两侧各 n 人，至多 n² 次提议。队列、偏好游标和名次表使每次提议为 O(1)。	At most n² proposals for n participants per side. A queue, preference cursors and rank lookup give O(1) per proposal.
-25.3	O(n³)	完整匈牙利算法，n 为方阵边长。本例行列约化 Θ(n²)，用枚举验证独立零最坏 O(n!·n)。	Full Hungarian algorithm for an n×n matrix. The demo reduces rows and columns in Θ(n²) and checks permutations in O(n!·n) worst case.
-26.1	T₁=a+b+c · T∞=max(a,b)+c	两支分别耗时 a、b，汇合另需 c；对应总工作量和关键路径。	Two branches of duration a and b join at cost c; these give work and span.
-26.2	Θ(n³) work · Θ(n) span	n 阶方阵的输出格独立，假设每个格的内积顺序累加且可同时启动。	Independent cells of n×n matrices with serial inner products and simultaneous cell scheduling.
-26.3	O(n log² n) upper bound	本例演示一次并行归并的顺序 Python 模拟。按长度二分时，逐层二分查找及列表切片给出此保守界。	Conservative upper bound for the sequential Python illustration of one parallel merge, including binary searches and list slices.
-27.1	Θ(1)	给定抵达时间与截止值，计算一个情形的策略成本只需常数次运算。	One policy-cost evaluation at a given arrival time and cutoff.
-27.2	O(n)	含 n 项的线性表中，单次查找及移到表头最坏为线性。	One lookup and move-to-front in an n-item list has linear worst case.
-27.3	O(k)	容量 k 的列表实现每个请求最坏 O(k)；散列表配双向链表可预期 O(1)。	Each request scans a cache of capacity k. Hashing with a doubly linked list gives expected O(1).
-28.1	Θ(n³)	推广到 n 元稠密方程组，高斯消元为立方，回代 Θ(n²)。	Dense Gaussian elimination for n equations; back substitution costs Θ(n²).
-28.2	Θ(1)	这里直接求二阶矩阵逆。一般 n 阶稠密矩阵用消元法求逆为 Θ(n³)。	The closed-form 2×2 inverse is constant work. Dense inversion by elimination costs Θ(n³).
-28.3	Θ(n)	一维过原点拟合累计 n 对数据的两个和。	Sum two quantities across n observations to fit a line through the origin.
-28.3-cholesky	Θ(n³)	n 阶稠密对称正定矩阵的 Cholesky 分解。	Cholesky factorization for a dense symmetric positive-definite n×n matrix.
-29.1	Θ(k)	给定 k 个二维可行顶点，逐个代入目标函数；不含求顶点的成本。	Evaluate a given list of k feasible 2D vertices, excluding vertex generation.
-29.2	O(md)	一个 d 维候选方案需验证 m 个稠密线性约束。	Check m dense linear constraints for a single d-dimensional candidate.
-29.3	Θ(d)	已给定可行证书时，计算 d 项的线性目标值需一个内积。	Evaluating a given feasible certificate's d-term objective requires one dot product.
-30.1	Θ(n)	单点霍纳求值需扫描 n 个系数；m 个点需 Θ(mn)。	Horner evaluation scans n coefficients per point, or Θ(mn) over m points.
-30.2	Θ(n log n)	长度 n 为二的幂，每层执行 Θ(n) 次复数运算。	Power-of-two input length n, with linear complex arithmetic at each level.
-30.3	Θ(1) / butterfly	单个蝶形为常数运算；完整 FFT 电路有 Θ(n log n) 个蝶形。	One butterfly has constant cost; a full FFT circuit uses Θ(n log n) butterflies.
-31.1	O(√n)	试除不超过输入整数 n 的平方根，按取模次数计。	Count trial divisions through the square root of input integer n.
-31.2	O(log min(a,b))	两个正整数的欧几里得算法，按求余次数计。	Remainder steps for Euclid on two positive integers.
-31.3	Θ(1)	机器字整数映射到模 m 的单个剩余类。	One word-sized remainder operation.
-31.4	Θ(m)	直接检验模 m 的全部剩余类，计模运算次数。	Test all m residue classes, counting modular operations.
-31.5	O(b)	沿模 a 的等差数列搜索，互素的第二个模数 b 给出至多 b 次检查。	Search one residue modulo a; at most b checks for a coprime second modulus b.
-31.6	Θ(log e)	对指数 e 的每个二进制位进行常数次模乘。	A constant number of modular multiplications per bit of exponent e.
-31.7	O(log e + log d)	用平方乘进行一次加密、解密，按模乘次数计。	One encryption and decryption by repeated squaring, counting modular multiplications.
-31.8	O(k log n)	k 个 Miller–Rabin 底数的模乘次数；示例只试一个底数。	Modular multiplications for k Miller–Rabin bases. The example uses one.
-32.1	O((n−m+1)m)	最坏情况下，文本长度 n，模式长度 m，每个窗口都逐字核对。	Worst case for n text characters and m pattern characters, checking each window.
-32.2	O(nm)	碰撞和真命中都需核对，最坏逐窗口比较。机器字滚动散列且少量命中时扫描近线性。	Hash hits require verification; worst case compares every window. Word-sized rolling hashes and few hits give near-linear scanning.
-32.3	O(nm²)	本例每个字符都直接搜索长度 m 以内的后缀；预制转移表后扫描 n 个字符只需 Θ(n)。	The demo searches candidate suffixes per character. A precomputed transition table scans n characters in Θ(n).
-32.4	Θ(n + m)	先计算模式的前缀表，再线性扫描文本。	Build the pattern prefix table, then scan the text linearly.
-32.5	O(n² log n)	演示创建完整后缀再按字符串排序，n 为串长，此为最坏上界。	The demo materializes suffix strings and sorts them; this is a worst-case upper bound for length n.
-33.1	O(Ink)	一维 n 点、k 个中心，I 次 Lloyd 迭代，每轮比较所有中心。	I Lloyd iterations over n one-dimensional points and k centers.
-33.2	Θ(Tk)	T 轮，每轮更新 k 个专家权重；每轮归一化可共用一个总和。	T rounds of updates over k experts, using one shared normalization sum per round.
-33.3	Θ(I)	本例一维二次函数，每轮成本为常数，I 为迭代数。	The scalar quadratic uses constant work per iteration for I iterations.
-34.1	Θ(n²) · Θ(2ⁿ)	比较的是枚举点对或枚举子集的候选数量。	These count candidate pairs and candidate subsets over n elements.
-34.2	O(V + E)	给定顶点覆盖证书，建立成员集合并检查全部 E 条边，采用预期常数时间哈希。	Check a cover certificate using a membership set and a pass over E edges, assuming expected constant-time hashing.
-34.3	Θ(V²)	枚举所有无序顶点对构造补图；哈希检查原边预期常数时间。	Enumerate all unordered vertex pairs for the complement, with expected constant-time edge membership.
-34.4	O(V + E)	这是验证一次给定候选与补集的成本。示例另枚举全部二元候选。	Per candidate and complement verification; the demo additionally enumerates every two-vertex candidate.
-34.5	Θ(n·2ⁿ)	示例枚举 n 个元素的子集，直接对每个候选求和。	Enumerate subsets of n elements and sum each from scratch.
-35.1	O(VE)	此实现每轮重扫剩余边至多 V/2 轮；用标记的一次边扫描可达 O(V+E)。	This version rescans edges over at most V/2 rounds. One marked-edge pass can achieve O(V+E).
-35.2	Θ(V)	最小生成树已给定，先序遍历并抄近路为线性；另行构建树需计入生成树算法成本。	Given the MST, preorder traversal and shortcutting take linear time. Building the MST is a separate cost.
-35.3	O(rku)	每轮扫描 k 个集合并计算交集，u 为全集大小，共 r 轮。	For r rounds scan k sets with intersections over a universe of u elements.
-35.4	Θ(V)	给定线性规划分数解，按阈值对每个顶点取整；不含求解线性规划。	Round each vertex once given the fractional solution, excluding the LP solver.
-35.4-random	Θ(m)	随机赋值给定后核验 m 个三文字子句。本例枚举一个子句的八种赋值。	Evaluating m three-literal clauses for a given assignment; the demo enumerates the eight outcomes of one clause.
-35.5	O(nL log L)	n 个元素；L 为任一轮保留的最大候选数。本例每轮排序再修剪。	n elements and at most L retained candidates per round; this implementation sorts before trimming.
+1.1	\(\Theta(n)\)	求 n 个数的最小值需 \(n-1\) 次比较。	Finding the minimum of n items takes \(n-1\) comparisons.
+1.2	\(\Theta(n^2)\), \(\Theta(n \log n)\)	这里比较两种假设的工作量随输入规模 n 的增长。	The example compares two hypothetical workloads at input size n.
+2.1	\(\Theta(n + I)\)	I 为逆序对数。已排序时 \(\Theta(n)\)，逆序时 \(\Theta(n^2)\)。	I counts inversions. Sorted input takes \(\Theta(n)\), reverse order \(\Theta(n^2)\).
+2.2	\(\Theta(n^2)\)	直接枚举 n 个元素中的所有下标对。	Directly testing all pairs of n positions takes quadratic time.
+2.3	\(\Theta(n \log n)\)	每层合并 n 个元素，总计对数层。	Merge n items per level across logarithmically many levels.
+3.1	\(\Theta(n^2)\)	被分析的函数为 \(n^2+n\)；n 是问题规模。	The modeled cost \(n^2+n\) grows quadratically in problem size n.
+3.2	\(\Theta(n^2)\)	被比较的工作量 \(n^2+4n\) 从 \(n\ge4\) 起受 \(2n^2\) 控制。	The modeled work \(n^2+4n\) is at most \(2n^2\) from n=4 onward.
+3.3	\(\Theta(\log n)\), \(\Theta(n)\), \(\Theta(n^2)\), \(\Theta(2^n)\)	四种模型按输入大小 n 比较。	Four growth models evaluated at the same input size n.
+4.1	\(\Theta(n^3)\)	经典乘法计算 \(n^2\) 个结果，每项累加 n 次。	Classical multiplication performs n contributions per cell of an \(n\times n\) output.
+4.2	\(\Theta(n^{\log_2 7})\)	递归推广到 n 阶方阵时，每层把各维二等分并执行七次子乘法。	Recursing on \(n\times n\) matrices gives seven half-size products at each split.
+4.3	\(\Theta(n \log n)\)	分析的是递推 \(T(n)=2T(n/2)+n\)。	This bound solves the modeled recurrence \(T(n)=2T(n/2)+n\).
+4.4	\(\Theta(n \log n)\)	递归树每层总工作量 n，共 \(\Theta(\log n)\) 层。	The recursion tree does n work on each of \(\Theta(\log n)\) levels.
+4.5	\(\Theta(n)\), \(\Theta(n \log n)\), \(\Theta(n^2)\)	分别对应示例中 \(p\in\{0,1,2\}\) 的三个递推。	The three recurrences use p=0, 1 and 2 respectively.
+4.6	\(\Theta(n^2)\)	示例递推的根成本为 \(n^2\)，各层工作量按 1/2 衰减。	The illustrated recurrence has root cost \(n^2\) and each level costs half as much.
+4.7	\(\Theta(n)\)	仅当额外分割工作为常数时，\(T(n)=T(n/3)+T(2n/3)+\Theta(1)\) 的解为线性。	With constant split work the illustrated fractions give \(T(n)=T(n/3)+T(2n/3)+\Theta(1)\), hence linear time.
+5.1	\(\Theta(n)\)	面试 n 人需要线性扫描；雇用次数另行统计。	Interviewing n candidates requires a scan; hires are counted separately.
+5.2	\(\Theta(k\cdot 2^k)\)	枚举 k 枚硬币的所有结果并逐位求和。	Enumerating and summing all outcomes of k coin tosses costs k per outcome.
+5.3	\(\Theta(n)\)	每个位置做一次均匀抽样和常数次交换。	One uniform index selection and constant swap work per position.
+5.4	\(\Theta(n)\)	逐人更新 n 次概率乘积。	Update the probability product once for each of n people.
+6.1	\(\Theta(n)\)	扫描数组表示的堆；单次父子索引为 \(\Theta(1)\)。	Scanning the heap takes linear time; a child index takes \(\Theta(1)\).
+6.2	\(O(\log n)\)	一颗球最多下沉二叉堆的高度。	One item descends at most the height of a binary heap.
+6.3	\(\Theta(n)\)	自底向上建堆；大多数节点靠近叶子。	Bottom-up construction is linear because most nodes lie near leaves.
+6.4	\(\Theta(n \log n)\)	最坏情况。先线性建堆，再取出 n 个元素。	Worst case for building a heap and extracting all n items.
+6.5	\(O(\log n)\)	二叉堆中单次插入或取顶；查看堆顶 \(\Theta(1)\)。	Per insertion or extraction in a binary heap. Peeking takes \(\Theta(1)\).
+7.1	\(\Theta(n)\)	当前演示是一次划分。完整快速排序平均 \(\Theta(n \log n)\)，最坏 \(\Theta(n^2)\)。	One partition of n keys. Full quicksort averages \(\Theta(n \log n)\) for random permutations and has quadratic worst case.
+7.2	\(\Theta(n \log n)\), \(\Theta(n^2)\)	分别为平衡划分与持续极端划分的排序成本。	Sorting costs for balanced splits and repeated extreme splits.
+7.3	期望 / expected \(\Theta(n \log n)\)	均匀选择枢轴且键互异；最坏 \(\Theta(n^2)\)。	Uniform random pivots on distinct keys; worst case \(\Theta(n^2)\).
+7.4	\(\Theta(n \log n)\)	互异键随机快速排序的期望比较总数。	Expected total comparisons in randomized quicksort on distinct keys.
+8.1	\(\Omega(n \log n)\)	比较排序的最坏情形下界，假设 n 个键互异。	Worst-case lower bound for comparison sorting on n distinct keys.
+8.2	\(\Theta(n + k)\)	n 个整数键，取值域大小为 k。	n integer keys from a range of size k.
+8.3	\(\Theta(d(n + b))\)	d 个数位，每位用 b 个桶稳定分配。	d stable digit passes with b buckets per pass.
+8.4	\(O(n \log n + k)\)	本例 k 桶、桶内调用排序；均匀分布且 \(k\approx n\) 时预期 \(\Theta(n)\)。	This version sorts within k buckets. Uniform input with \(k\approx n\) gives expected \(\Theta(n)\).
+9.1	\(\Theta(n)\)	成对处理 n 个值，同时维护极小和极大。	Scan n values in pairs to find both extrema.
+9.2	期望 / expected \(\Theta(n)\)	随机枢轴选择第 k 小；最坏 \(\Theta(n^2)\)。	Randomized rank selection has quadratic worst case.
+9.3	\(\Theta(n)\)	五个一组选择枢轴，最坏情形仍为线性。	Groups of five guarantee linear worst-case selection.
+10.1	\(\Theta(1)\)	单次栈弹出或双端队列出队；依次取完 n 项为 \(\Theta(n)\)。	One end-pop or deque removal; draining n items takes \(\Theta(n)\).
+10.1-stack	摊还 / amortized \(\Theta(1)\)	Python 列表末端入栈或出栈的单次摊还成本。	Amortized cost per push or pop at the end of a Python list.
+10.1-queue	\(\Theta(1)\)	双端队列末端插入或首端弹出。	Append or pop from the ends of a deque.
+10.2	\(\Theta(n)\)	从表头沿后继指针遍历 n 个节点。	Following all successor links visits n nodes.
+10.3	\(\Theta(n)\)	遍历 n 个树节点和 \(n-1\) 条父子边。	Visit n tree vertices and \(n-1\) parent–child edges.
+11.1	\(\Theta(1)\)	直接寻址单次读写，初始化 m 个槽需要 \(\Theta(m)\)。	One direct lookup or update; initializing m slots takes \(\Theta(m)\).
+11.2	期望 / expected \(O(1 + \alpha)\)	均匀散列时链式查找，\(\alpha=n/m\)；最坏 \(\Theta(n)\)。	Chained lookup under uniform hashing, \(\alpha=n/m\); worst case \(\Theta(n)\).
+11.3	\(\Theta(1)\)	单个机器字整数的一次取模散列。	One remainder hash for a machine-word integer.
+11.4	\(O(m)\)	最坏探测 m 个槽，要求插入时还有空槽。	Up to m probes for insertion into a table with a free slot.
+11.5	\(O(m)\)	单次线性探测最坏需扫描整张 m 槽表。	A linear probe can scan all m slots in the worst case.
+12.1	\(\Theta(n)\)	中序遍历每个节点一次。	Inorder traversal visits every node once.
+12.2	\(O(h)\)	查找沿高度 h 的一条路径。平衡树 \(O(\log n)\)，退化时 \(O(n)\)。	Search follows one path of height h: logarithmic when balanced, linear when skewed.
+12.3	\(O(h)\)	定位并更新树节点；演示中用于核对的完整中序遍历另需 \(\Theta(n)\)。	Locating and updating a node takes \(O(h)\); the verification traversal adds \(\Theta(n)\).
+12.3-successor	\(O(h)\)	沿右子树的左链寻找后继。	Follow the left spine of the right subtree to find the successor.
+13.1	\(\Theta(n)\)	完整验证红黑性质可后序遍历 n 个节点，同时比较子树黑高。	A full invariant check compares subtree black heights in one postorder traversal.
+13.2	\(\Theta(1)\)	一次旋转只修改局部连接。	A rotation changes a constant number of local links.
+13.3	\(O(\log n)\)	完整插入修复的最坏成本；画出的单次变色为 \(\Theta(1)\)。	Full insertion fix-up in the worst case; the recoloring shown takes \(\Theta(1)\).
+13.4	\(O(\log n)\)	完整删除修复的最坏成本；图中展示其中一次局部修复。	Worst case for the entire deletion fix-up; the diagram isolates one case.
+14.1	\(\Theta(n^2)\)	为每种长度尝试所有第一刀。	Try every first cut for every rod length up to n.
+14.2	\(\Theta(n^3)\)	n 个矩阵产生平方个区间，每个区间尝试线性个分割。	Quadratically many intervals of n matrices, with up to n split points each.
+14.3	\(\Theta(n)\)	有缓存的 Fibonacci 递推只计算 n+1 个状态，按算术操作计。	Memoized Fibonacci evaluates n+1 states, counting arithmetic operations.
+14.4	\(\Theta(mn)\)	两个串的长度为 m、n，每个前缀对计算一次。	One cell per prefix pair of strings of lengths m and n.
+14.5	\(\Theta(n^3)\)	n 个键的每个区间尝试所有候选根。	Try every possible root for each interval of n keys.
+15.1	\(O(n \log n)\)	先按结束时间排序；若输入已有序，选择阶段 \(\Theta(n)\)。	Sort by finish time; selection alone takes \(\Theta(n)\) on sorted input.
+15.2	\(O(nk)\)	动态规划为每个金额试 k 种面额，最大金额 n。	The dynamic program checks k denominations per amount up to n.
+15.3	\(O(n \log n)\)	优先队列依次合并 n 个符号，进行 \(n-1\) 次合并。	Merge n symbols with \(n-1\) priority-queue merges.
+15.4	\(O(kn^2 + nk \log k)\)	演示按未来请求扫描：n 次访问、容量 k；逐出时检查至多 k 个候选。	The demo scans future requests for up to k candidates and sorts the cache on eviction, over n requests.
+16.1	摊还 / amortized \(\Theta(1)\)	按位翻转计，n 次递增共 \(\Theta(n)\)，单次最坏 \(O(\log n)\)。	Counting bit flips, n increments cost \(\Theta(n)\) total and one can cost \(O(\log n)\).
+16.2	摊还 / amortized \(\Theta(1)\)	每个栈元素只入栈、出栈各一次。	Each element is pushed and popped at most once.
+16.3	摊还 / amortized \(\Theta(1)\)	用势能计算每次栈操作的摊还成本。	Potential analysis bounds each amortized stack operation by a constant.
+16.4	摊还 / amortized \(\Theta(1)\)	追加时容量翻倍；一次扩容复制 \(\Theta(n)\) 个元素。	Doubling yields constant amortized appends; one resize copies \(\Theta(n)\) items.
+17.1	\(O(h)\)	顺序选择沿一条树路径；平衡树高度 \(h=O(\log n)\)。	Order-statistic select follows one path; a balanced tree has logarithmic height.
+17.2	\(O(h)\)	更新叶子的祖先，单节点的大小重算为 \(\Theta(1)\)。	Update h ancestors with constant size recomputation per node.
+17.3	\(O(h)\)	利用子树最大端点沿一条路径搜索；平衡时 \(h=O(\log n)\)。	Search one path using subtree maxima; a balanced tree has logarithmic height.
+18.1	\(O(\log t)\)	在一个含 \(O(t)\) 个键的节点内二分定位孩子。	Binary search among \(O(t)\) separators in a single node.
+18.2	\(O(t \log_t  n)\)	最小度数 t；完整插入沿 \(O(\log_t  n)\) 层，每层最多移动 \(O(t)\) 个键。	Full insertion visits \(O(\log_t  n)\) levels and moves up to \(O(t)\) keys per level.
+18.3	\(O(t \log_t  n)\)	完整删除沿树高下降；本例的一次合并需 \(O(t)\) 次键移动。	Full deletion descends the tree; one merge moves \(O(t)\) keys.
+19.1	\(\Theta(n)\)	演示用代表元数组，合并时重写所有 n 项。	The representative-array example rewrites all n entries on union.
+19.2	\(O(n \log n)\)	按大小合并 n 个成员的代表元更新总数；单个成员最多更新 log₂ n 次。	Total representative updates under weighted union; a member changes at most log₂ n times.
+19.3	\(O(\log n)\)	按大小合并且未压缩路径时，一次查根的最坏成本。	Worst-case find under union by size without path compression.
+19.4	摊还 / amortized \(O(\alpha(n))\)	同时按秩合并并压缩路径时的每次操作界。本例单独展示压缩。	Per operation using both union by rank and path compression. The demo isolates compression.
+20.1	\(\Theta(V^2 + E)\)	先将每个邻接行转为集合，再逐行输出 V×V 个矩阵元素。	Build neighbor sets in \(O(E+V)\), then fill \(V^2\) adjacency entries.
+20.2	\(O(V + E)\)	从起点出发，每个可达顶点入队一次，每条可达出边检查一次。	Each reachable vertex enters a frontier once and each reachable outgoing edge is scanned once.
+20.3	\(O(V + E)\)	邻接表 DFS 的遍历成本。演示为展示路径复制列表，最坏另加 \(O(V^2)\)。	Adjacency-list DFS traversal. Copying paths for this demo can add \(O(V^2)\).
+20.4	\(O(V^2 + E)\)	此例每步扫描剩余依赖并删除已处理点。入度计数与队列可降至 \(O(V+E)\)。	This version scans remaining dependency sets after each removal. Indegree counters and a queue give \(O(V+E)\).
+20.5	\(O(V + E)\)	邻接表转置后，指定起点的两次可达搜索和交集为线性。全图分量可用 Kosaraju 两趟 DFS 在线性时间得到。	Linear for transpose, two searches and intersection at one seed. Two-pass Kosaraju also finds all components in linear time.
+21.1	\(O(VE)\)	每加入一个顶点就重新扫描全部 E 条边寻找跨割轻边。	Rescan all E edges for a crossing minimum each time a vertex joins.
+21.2	\(O(E \log E + V^2)\)	先排序边。此例每次成功合并重写 V 个代表元；标准并查集优化后为 \(O(E \log E)\)。	Sort edges, then rewrite V representatives per successful merge. Standard union–find gives \(O(E \log E)\).
+21.2-prim	\(O(VE)\)	连通图中每轮重扫全部边。邻接表配合二叉堆为 \(O((V+E) \log V)\)。	Rescan every edge per round on a connected graph. Adjacency lists with a binary heap give \(O((V+E) \log V)\).
+22.1	\(O(VE)\)	Bellman–Ford 最多做 \(V-1\) 轮松弛，每轮扫描 E 条边。	Bellman–Ford scans all E edges on each of at most \(V-1\) passes.
+22.2	\(\Theta(V + E)\)	按拓扑序处理所有顶点和边。若需要先求拓扑序，也只增加线性时间。	Process every vertex and edge in topological order. Computing that order also takes linear time.
+22.3	\(O(V^2 + E)\)	非负边权，演示线性扫描未确定顶点。二叉堆配合邻接表可达 \(O((V+E) \log V)\)。	Weights are nonnegative. The demo scans unsettled vertices; a binary heap with adjacency lists gives \(O((V+E) \log V)\).
+22.4	\(O(VE)\)	把每个约束视为一条边，以零初始化所有变量，最多做 \(V-1\) 轮扫描。	Initialize all potentials to zero and scan E constraints for up to \(V-1\) passes.
+22.5	\(\Theta(k)\)	本例逐一核对 k 条经一个中转点的候选路线，每条用常数次运算。	Check k candidate two-edge routes with constant arithmetic per route.
+23.1	\(\Theta(V^3)\)	一次最小加法矩阵乘积含 \(V^2\) 个输出，每个尝试 V 个中转点。	One min-plus product tries V intermediates for each of \(V^2\) entries.
+23.2	\(\Theta(V^3)\)	三层循环分别选择中转点、起点和终点。	Three loops select the intermediate, source and destination.
+23.3	\(\Theta(E)\)	给定势能的重赋权阶段。完整 Johnson 配合二叉堆为 \(O(V(V+E) \log V)\)。	Reweighting given potentials. Full Johnson with binary-heap Dijkstra costs \(O(V(V+E) \log V)\).
+24.1	\(\Theta(L)\)	沿给定的不相交路径找瓶颈，L 是这些路径的边数总和。	Find bottlenecks on the given disjoint paths; L is their total edge count.
+24.2	\(O(VE^2)\)	本例用 BFS 选最少边的增广路，即 Edmonds–Karp。邻接表每次搜索 \(O(V+E)\)。	BFS chooses shortest augmenting paths (Edmonds–Karp). One adjacency-list search costs \(O(V+E)\).
+24.3	\(O(E^k \cdot  k)\)	此例枚举至多 k 对候选并检查端点，\(k=2\)。一般二分图匹配可用增广路求解。	This tiny example enumerates candidates of up to k edges (\(k=2\)) and checks endpoints. General matching uses augmenting paths.
+25.1	\(O(LE)\)	左侧 L 个点各尝试一次增广，每次用访问标记限制重复搜索。	One augmenting search for each of L left vertices; visited marks bound a search by \(O(E)\).
+25.2	\(O(n^2)\)	两侧各 n 人，至多 \(n^2\) 次提议。队列、偏好游标和名次表使每次提议为 \(O(1)\)。	At most \(n^2\) proposals for n participants per side. A queue, preference cursors and rank lookup give \(O(1)\) per proposal.
+25.3	\(O(n^3)\)	完整匈牙利算法，n 为方阵边长。本例行列约化 \(\Theta(n^2)\)，用枚举验证独立零最坏 \(O(n!\cdot n)\)。	Full Hungarian algorithm for an \(n\times n\) matrix. The demo reduces rows and columns in \(\Theta(n^2)\) and checks permutations in \(O(n!\cdot n)\) worst case.
+26.1	\(T_1=a+b+c,\quad T_\infty=\max(a,b)+c\)	两支分别耗时 a、b，汇合另需 c；对应总工作量和关键路径。	Two branches of duration a and b join at cost c; these give work and span.
+26.2	\(\Theta(n^3)\) work · \(\Theta(n)\) span	n 阶方阵的输出格独立，假设每个格的内积顺序累加且可同时启动。	Independent cells of \(n\times n\) matrices with serial inner products and simultaneous cell scheduling.
+26.3	\(O(n \log^2  n)\) upper bound	本例演示一次并行归并的顺序 Python 模拟。按长度二分时，逐层二分查找及列表切片给出此保守界。	Conservative upper bound for the sequential Python illustration of one parallel merge, including binary searches and list slices.
+27.1	\(\Theta(1)\)	给定抵达时间与截止值，计算一个情形的策略成本只需常数次运算。	One policy-cost evaluation at a given arrival time and cutoff.
+27.2	\(O(n)\)	含 n 项的线性表中，单次查找及移到表头最坏为线性。	One lookup and move-to-front in an n-item list has linear worst case.
+27.3	\(O(k)\)	容量 k 的列表实现每个请求最坏 \(O(k)\)；散列表配双向链表可预期 \(O(1)\)。	Each request scans a cache of capacity k. Hashing with a doubly linked list gives expected \(O(1)\).
+28.1	\(\Theta(n^3)\)	推广到 n 元稠密方程组，高斯消元为立方，回代 \(\Theta(n^2)\)。	Dense Gaussian elimination for n equations; back substitution costs \(\Theta(n^2)\).
+28.2	\(\Theta(1)\)	这里直接求二阶矩阵逆。一般 n 阶稠密矩阵用消元法求逆为 \(\Theta(n^3)\)。	The closed-form 2×2 inverse is constant work. Dense inversion by elimination costs \(\Theta(n^3)\).
+28.3	\(\Theta(n)\)	一维过原点拟合累计 n 对数据的两个和。	Sum two quantities across n observations to fit a line through the origin.
+28.3-cholesky	\(\Theta(n^3)\)	n 阶稠密对称正定矩阵的 Cholesky 分解。	Cholesky factorization for a dense symmetric positive-definite \(n\times n\) matrix.
+29.1	\(\Theta(k)\)	给定 k 个二维可行顶点，逐个代入目标函数；不含求顶点的成本。	Evaluate a given list of k feasible 2D vertices, excluding vertex generation.
+29.2	\(O(md)\)	一个 d 维候选方案需验证 m 个稠密线性约束。	Check m dense linear constraints for a single d-dimensional candidate.
+29.3	\(\Theta(d)\)	已给定可行证书时，计算 d 项的线性目标值需一个内积。	Evaluating a given feasible certificate's d-term objective requires one dot product.
+30.1	\(\Theta(n)\)	单点霍纳求值需扫描 n 个系数；m 个点需 \(\Theta(mn)\)。	Horner evaluation scans n coefficients per point, or \(\Theta(mn)\) over m points.
+30.2	\(\Theta(n \log n)\)	长度 n 为二的幂，每层执行 \(\Theta(n)\) 次复数运算。	Power-of-two input length n, with linear complex arithmetic at each level.
+30.3	\(\Theta(1)\) / butterfly	单个蝶形为常数运算；完整 FFT 电路有 \(\Theta(n \log n)\) 个蝶形。	One butterfly has constant cost; a full FFT circuit uses \(\Theta(n \log n)\) butterflies.
+31.1	\(O(\sqrt{n})\)	试除不超过输入整数 n 的平方根，按取模次数计。	Count trial divisions through the square root of input integer n.
+31.2	\(O(\log \min(a,b))\)	两个正整数的欧几里得算法，按求余次数计。	Remainder steps for Euclid on two positive integers.
+31.3	\(\Theta(1)\)	机器字整数映射到模 m 的单个剩余类。	One word-sized remainder operation.
+31.4	\(\Theta(m)\)	直接检验模 m 的全部剩余类，计模运算次数。	Test all m residue classes, counting modular operations.
+31.5	\(O(b)\)	沿模 a 的等差数列搜索，互素的第二个模数 b 给出至多 b 次检查。	Search one residue modulo a; at most b checks for a coprime second modulus b.
+31.6	\(\Theta(\log e)\)	对指数 e 的每个二进制位进行常数次模乘。	A constant number of modular multiplications per bit of exponent e.
+31.7	\(O(\log e + \log d)\)	用平方乘进行一次加密、解密，按模乘次数计。	One encryption and decryption by repeated squaring, counting modular multiplications.
+31.8	\(O(k \log n)\)	k 个 Miller–Rabin 底数的模乘次数；示例只试一个底数。	Modular multiplications for k Miller–Rabin bases. The example uses one.
+32.1	\(O((n-m+1)m)\)	最坏情况下，文本长度 n，模式长度 m，每个窗口都逐字核对。	Worst case for n text characters and m pattern characters, checking each window.
+32.2	\(O(nm)\)	碰撞和真命中都需核对，最坏逐窗口比较。机器字滚动散列且少量命中时扫描近线性。	Hash hits require verification; worst case compares every window. Word-sized rolling hashes and few hits give near-linear scanning.
+32.3	\(O(nm^2)\)	本例每个字符都直接搜索长度 m 以内的后缀；预制转移表后扫描 n 个字符只需 \(\Theta(n)\)。	The demo searches candidate suffixes per character. A precomputed transition table scans n characters in \(\Theta(n)\).
+32.4	\(\Theta(n + m)\)	先计算模式的前缀表，再线性扫描文本。	Build the pattern prefix table, then scan the text linearly.
+32.5	\(O(n^2 \log n)\)	演示创建完整后缀再按字符串排序，n 为串长，此为最坏上界。	The demo materializes suffix strings and sorts them; this is a worst-case upper bound for length n.
+33.1	\(O(Ink)\)	一维 n 点、k 个中心，I 次 Lloyd 迭代，每轮比较所有中心。	I Lloyd iterations over n one-dimensional points and k centers.
+33.2	\(\Theta(Tk)\)	T 轮，每轮更新 k 个专家权重；每轮归一化可共用一个总和。	T rounds of updates over k experts, using one shared normalization sum per round.
+33.3	\(\Theta(I)\)	本例一维二次函数，每轮成本为常数，I 为迭代数。	The scalar quadratic uses constant work per iteration for I iterations.
+34.1	\(\Theta(n^2)\), \(\Theta(2^n)\)	比较的是枚举点对或枚举子集的候选数量。	These count candidate pairs and candidate subsets over n elements.
+34.2	\(O(V + E)\)	给定顶点覆盖证书，建立成员集合并检查全部 E 条边，采用预期常数时间哈希。	Check a cover certificate using a membership set and a pass over E edges, assuming expected constant-time hashing.
+34.3	\(\Theta(V^2)\)	枚举所有无序顶点对构造补图；哈希检查原边预期常数时间。	Enumerate all unordered vertex pairs for the complement, with expected constant-time edge membership.
+34.4	\(O(V + E)\)	这是验证一次给定候选与补集的成本。示例另枚举全部二元候选。	Per candidate and complement verification; the demo additionally enumerates every two-vertex candidate.
+34.5	\(\Theta(n\cdot 2^n)\)	示例枚举 n 个元素的子集，直接对每个候选求和。	Enumerate subsets of n elements and sum each from scratch.
+35.1	\(O(VE)\)	此实现每轮重扫剩余边至多 V/2 轮；用标记的一次边扫描可达 \(O(V+E)\)。	This version rescans edges over at most V/2 rounds. One marked-edge pass can achieve \(O(V+E)\).
+35.2	\(\Theta(V)\)	最小生成树已给定，先序遍历并抄近路为线性；另行构建树需计入生成树算法成本。	Given the MST, preorder traversal and shortcutting take linear time. Building the MST is a separate cost.
+35.3	\(O(rku)\)	每轮扫描 k 个集合并计算交集，u 为全集大小，共 r 轮。	For r rounds scan k sets with intersections over a universe of u elements.
+35.4	\(\Theta(V)\)	给定线性规划分数解，按阈值对每个顶点取整；不含求解线性规划。	Round each vertex once given the fractional solution, excluding the LP solver.
+35.4-random	\(\Theta(m)\)	随机赋值给定后核验 m 个三文字子句。本例枚举一个子句的八种赋值。	Evaluating m three-literal clauses for a given assignment; the demo enumerates the eight outcomes of one clause.
+35.5	\(O(nL \log L)\)	n 个元素；L 为任一轮保留的最大候选数。本例每轮排序再修剪。	n elements and at most L retained candidates per round; this implementation sorts before trimming.

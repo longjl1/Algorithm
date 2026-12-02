@@ -1,4 +1,5 @@
 "use client";
+import { Formula, MathText } from "@/components/Formula";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy, Pause, Play } from "lucide-react";
@@ -135,12 +136,26 @@ export default function Reader({
           </section>
           <section id="formula">
             <h2>{names[i][2]}</h2>
-            <div className="equation">{entry.equation}</div>
-            <p>{entry.symbols[i]}</p>
-            <p className="ml-calculation">{work.calculation}</p>
+            <Formula tex={entry.equation} />
+            <p>
+              <MathText>{entry.symbols[i]}</MathText>
+            </p>
+            <div className="ml-calculation">
+              {work.calculation ? (
+                <Formula tex={work.calculation} />
+              ) : (
+                <p>
+                  {en
+                    ? "J becomes available after the first assignment."
+                    : "第一次分配样本后即可计算 J。"}
+                </p>
+              )}
+            </div>
             <aside className="time-bound">
               <strong>{en ? "Time complexity" : "时间复杂度"}</strong>
-              <p>{entry.complexity[i]}</p>
+              <p>
+                <MathText>{entry.complexity[i]}</MathText>
+              </p>
             </aside>
           </section>
           <section id="code">

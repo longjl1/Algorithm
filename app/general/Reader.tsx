@@ -1,4 +1,5 @@
 "use client";
+import { Formula, MathText } from "@/components/Formula";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Play, Pause, ArrowRight, Copy, Check } from "lucide-react";
@@ -101,7 +102,12 @@ export default function Reader({
               ))}
             </nav>
           )}
-          <LiquidDemo key={course.slug} frame={frame} step={step} transfers={chapterTransfers(course, step)}>
+          <LiquidDemo
+            key={course.slug}
+            frame={frame}
+            step={step}
+            transfers={chapterTransfers(course, step)}
+          >
             <Figure course={course} step={step} i={i} />
           </LiquidDemo>
           <p className="frame-note" aria-live="polite">
@@ -181,20 +187,27 @@ export default function Reader({
         </section>
         <section id="formula">
           <h2>{names[i][2]}</h2>
-          <div className="equation" dir="auto">
-            {course.formula}
-          </div>
-          <p>{course.symbols[i]}</p>
+          <Formula tex={course.formula} />
+          <p>
+            <MathText>{course.symbols[i]}</MathText>
+          </p>
           <aside className="time-bound">
             <h3>{en ? "Time complexity" : "时间复杂度"}</h3>
             <strong>
-              {course.complexity.bound
-                .replace("期望 / expected ", en ? "Expected " : "期望 ")
-                .replace("摊还 / amortized ", en ? "Amortized " : "摊还 ")
-                .replace(" upper bound", en ? " upper bound" : " 上界")
-                .replace(" / butterfly", en ? " per butterfly" : " / 蝶形单元")}
+              <MathText>
+                {course.complexity.bound
+                  .replace("期望 / expected ", en ? "Expected " : "期望 ")
+                  .replace("摊还 / amortized ", en ? "Amortized " : "摊还 ")
+                  .replace(" upper bound", en ? " upper bound" : " 上界")
+                  .replace(
+                    " / butterfly",
+                    en ? " per butterfly" : " / 蝶形单元",
+                  )}
+              </MathText>
             </strong>
-            <p>{course.complexity.note[i]}</p>
+            <p>
+              <MathText>{course.complexity.note[i]}</MathText>
+            </p>
             {chapter >= 20 && chapter <= 25 && (
               <small>
                 {en ? "V = vertices · E = edges" : "V 为顶点数，E 为边数"}
@@ -260,8 +273,12 @@ export default function Reader({
               <Link key={k} href={url(lessons[n].slug)}>
                 <small>
                   {k
-                    ? (en ? "Next experiment" : "下一个实验")
-                    : (en ? "Previous experiment" : "上一个实验")}
+                    ? en
+                      ? "Next experiment"
+                      : "下一个实验"
+                    : en
+                      ? "Previous experiment"
+                      : "上一个实验"}
                 </small>
                 {lessons[n].title[i]} {k ? "→" : ""}
               </Link>
